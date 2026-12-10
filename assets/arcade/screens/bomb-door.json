@@ -1,0 +1,33 @@
+{
+  "schema": "bankp-bomb-reference-v1",
+  "frame": 6362,
+  "run": "natural attract; no input or RAM injection",
+  "state": {
+    "E073": 1,
+    "E077": 4,
+    "E078": 7,
+    "E02D": 28,
+    "visible_doors": [
+      8,
+      9,
+      10
+    ],
+    "bomb_record": [
+      2,
+      1,
+      10,
+      7,
+      120,
+      241,
+      121,
+      241,
+      85,
+      86
+    ]
+  },
+  "mame_png": "bomb-door-mame.png",
+  "png_sha256": "80e326c941591060e80fbc112f146d091ab6d13a16bb9fe9fa1d30520edd07a6",
+  "snapshot_limit": "Bomb scene at displayed door11; snapshot includes hallway overlay and hat visitor at door10.",
+  "logical_door_index": 10,
+  "displayed_door_number": 11
+}

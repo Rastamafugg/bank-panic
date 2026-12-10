@@ -1,0 +1,40 @@
+{
+  "id": 12,
+  "name": "bomb explosion layer on chip 2",
+  "duration_frames": 106,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 79,
+  "events": "cue-0c/events.tsv.gz",
+  "sha256": "87a698edcf6f82fee90e40a54b84094ee47c2314a372dfd0137c85334a944251",
+  "uncompressed_sha256": "f25a1ea2aaa5e922fc6e32c801e4c58422e3235ec89a58a4f04f42182de18729",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    2
+  ],
+  "active_channels": [
+    {
+      "chip": 2,
+      "channel": "tone0"
+    },
+    {
+      "chip": 2,
+      "channel": "tone1"
+    },
+    {
+      "chip": 2,
+      "channel": "noise"
+    }
+  ],
+  "peak_active_tones": 2,
+  "peak_active_noise": 1,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    0,
+    0,
+    3
+  ],
+  "cue_write_count": 37,
+  "debugger_frame_origin": 3967,
+  "cpu_cycle_origin": 167610363
+}

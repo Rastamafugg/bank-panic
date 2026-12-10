@@ -1,0 +1,180 @@
+{
+  "sources": [
+    "https://github.com/mamedev/mame/blob/mame0220/src/mame/drivers/bankp.cpp",
+    "https://github.com/mamedev/mame/blob/mame0220/src/mame/video/bankp.cpp"
+  ],
+  "tile_size": [
+    8,
+    8
+  ],
+  "orientation": "ROT0",
+  "tile_id_base": 0,
+  "tiled_gid": "tileset firstgid + local tile ID",
+  "decode": {
+    "bit_numbering": "Offset 0 is byte bit 7; first plane contributes highest pen bit.",
+    "gfx1": {
+      "count": 1024,
+      "plane_offsets_bits": [
+        0,
+        4
+      ],
+      "x_offsets_bits": [
+        67,
+        66,
+        65,
+        64,
+        3,
+        2,
+        1,
+        0
+      ],
+      "y_offsets_bits": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56
+      ],
+      "stride_bits": 128
+    },
+    "gfx2": {
+      "count": 2048,
+      "plane_offsets_bits": [
+        0,
+        131072,
+        262144
+      ],
+      "x_offsets_bits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "y_offsets_bits": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56
+      ],
+      "stride_bits": 64
+    }
+  },
+  "render": {
+    "viewport_xyxy_exclusive": [
+      24,
+      16,
+      248,
+      240
+    ],
+    "vram": "F000-F3FF gfx1 codes; F400-F7FF gfx1 attributes; F800-FBFF gfx2 codes; FC00-FFFF gfx2 attributes; row-major 32x32 tiles",
+    "gfx1": "code = byte + 256*(attr&3); color = attr>>3; flipX = bool(attr&4)",
+    "gfx2": "code = byte + 256*(attr&7); color = attr>>4; flipX = bool(attr&8)",
+    "unflipped_source_xy": "((screen_x + scroll)&255, screen_y)",
+    "flipped_source_xy": "((255 - screen_x - scroll)&255, 255 - screen_y)",
+    "scroll": "port 05 for gfx1; zero for gfx2; screen flip from port 07 bit 5"
+  },
+  "sheets": [
+    {
+      "layer": "gfx1",
+      "variant": "raw",
+      "path": "gfx/gfx1-raw.png",
+      "width": 256,
+      "height": 256,
+      "columns": 32,
+      "rows": 32,
+      "tile_count": 1024,
+      "code_count": 1024,
+      "color_count": 1,
+      "local_tile_id": "code",
+      "alpha": "opaque",
+      "sha256": "15cdc5bdaf07637ab83f78a4789d509014cef3fab1e0df9ea799c8c2c217d301"
+    },
+    {
+      "layer": "gfx1",
+      "variant": "sheet",
+      "path": "gfx/gfx1-sheet.png",
+      "width": 2048,
+      "height": 1024,
+      "columns": 256,
+      "rows": 128,
+      "tile_count": 32768,
+      "code_count": 1024,
+      "color_count": 32,
+      "local_tile_id": "color * 1024 + code",
+      "alpha": "indirect master index 0",
+      "sha256": "66763f050b9cca6d18ab8b54dbe18800fab0989e13dd7662e22f2caa41e10bb5"
+    },
+    {
+      "layer": "gfx1",
+      "variant": "opaque",
+      "path": "gfx/gfx1-opaque.png",
+      "width": 2048,
+      "height": 1024,
+      "columns": 256,
+      "rows": 128,
+      "tile_count": 32768,
+      "code_count": 1024,
+      "color_count": 32,
+      "local_tile_id": "color * 1024 + code",
+      "alpha": "opaque",
+      "sha256": "fff29572033eb0367a5e1bcecff8f3d0cfbec8e0690d8328f82a83b9be55a470"
+    },
+    {
+      "layer": "gfx2",
+      "variant": "raw",
+      "path": "gfx/gfx2-raw.png",
+      "width": 256,
+      "height": 512,
+      "columns": 32,
+      "rows": 64,
+      "tile_count": 2048,
+      "code_count": 2048,
+      "color_count": 1,
+      "local_tile_id": "code",
+      "alpha": "opaque",
+      "sha256": "db81c32111e0f35d048262032466363b1dfc43c36ad6d28f3ddf62d550c54f8f"
+    },
+    {
+      "layer": "gfx2",
+      "variant": "sheet",
+      "path": "gfx/gfx2-sheet.png",
+      "width": 2048,
+      "height": 1024,
+      "columns": 256,
+      "rows": 128,
+      "tile_count": 32768,
+      "code_count": 2048,
+      "color_count": 16,
+      "local_tile_id": "color * 2048 + code",
+      "alpha": "indirect master index 0",
+      "sha256": "0e537c0eba4ff7d8785ff5e5f3d11cffa51e6a094ef23e425235815cf49d6092"
+    },
+    {
+      "layer": "gfx2",
+      "variant": "opaque",
+      "path": "gfx/gfx2-opaque.png",
+      "width": 2048,
+      "height": 1024,
+      "columns": 256,
+      "rows": 128,
+      "tile_count": 32768,
+      "code_count": 2048,
+      "color_count": 16,
+      "local_tile_id": "color * 2048 + code",
+      "alpha": "opaque",
+      "sha256": "83a53ad303b7c207f331fa7ebc31bf3b92b3397e2e67b2e8356aa8ddda2d557f"
+    }
+  ],
+  "palette_sha256": "68f6e56431ae6949708dce6e1efc3686fb48c2dcd097787236cc8bccc6d25bd2"
+}

@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="32" height="28" tilewidth="8" tileheight="8" infinite="0" backgroundcolor="#000000" nextlayerid="3" nextobjectid="2">
+  <properties>
+    <property name="schema_version" type="string" value="retro-design-v1" />
+    <property name="screen-role" type="string" value="Credits" />
+    <property name="hardware_width" type="int" value="256" />
+    <property name="hardware_height" type="int" value="225" />
+    <property name="display_mode" type="string" value="256x225x16 RGB" />
+    <property name="bits_per_pixel" type="int" value="4" />
+    <property name="bytes_per_scanline" type="int" value="128" />
+    <property name="framebuffer_bytes" type="int" value="28800" />
+    <property name="framebuffer_mmu_pages" type="int" value="4" />
+    <property name="content_width" type="int" value="256" />
+    <property name="content_height" type="int" value="224" />
+    <property name="black_bottom_scanlines" type="int" value="1" />
+    <property name="gime_palette" type="string" value="00,30,22,06,26,0E,20,34,09,12,02,24,36,2E,04,3F" />
+    <property name="palette_source" type="string" value="assets/coco/palettes/bankp-gime-palette.json" />
+    <property name="design_source" type="string" value="Bank Panic extracted ROM tiles" />
+    <property name="design_status" type="string" value="authored port layout; runtime implementation separate" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/coco-gfx1.tsx" />
+  <tileset firstgid="32769" source="../tilesets/coco-gfx1-opaque.tsx" />
+  <tileset firstgid="65537" source="../tilesets/coco-gfx2.tsx" />
+  <tileset firstgid="98305" source="../tilesets/coco-gfx2-opaque.tsx" />
+  <layer id="1" name="Credits" width="32" height="28" offsetx="0">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,67395,67394,67407,67404,67392,67409,67394,67407,67402,67396,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,73552,73555,73546,73544,73546,73551,73538,73549,73536,73538,73555,73540,73538,73541,73542,73536,73522,73530,73529,73525,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,73556,73538,73551,73555,73546,73557,73556,73558,73536,73520,73536,73556,73542,73544,73538,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,67396,67408,67396,67408,67392,67380,67392,67376,67392,67400,67406,67396,67392,67409,67408,67411,67413,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,73553,73552,73555,73557,73536,73557,73542,73538,73550,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,73552,73555,73546,73544,73546,73551,73538,73549,73536,73555,73552,73550,73536,73544,73555,73538,73553,73545,73546,73540,73556,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,73539,73538,73540,73548,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Credits">
+    <object id="1" name="port-team" x="0" y="0" width="0" height="0">
+      <properties>
+        <property name="credit" type="string" value="CoCo 3 / GMC port team" />
+        <property name="status" type="string" value="attribution pending project owner" />
+      </properties>
+    </object>
+  </objectgroup>
+</map>

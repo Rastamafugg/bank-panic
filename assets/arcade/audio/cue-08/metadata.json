@@ -1,0 +1,36 @@
+{
+  "id": 8,
+  "name": "visitor appearance effect",
+  "duration_frames": 18,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 142,
+  "events": "cue-08/events.tsv.gz",
+  "sha256": "113fb3bbe6df2994007661e596395d88a17921db00290df94c8c9980bf9111d2",
+  "uncompressed_sha256": "ac9abc941fa868305dfb0ea80a3a13ec60267fa29f3ed99a9fda7be7b4816027",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    2
+  ],
+  "active_channels": [
+    {
+      "chip": 2,
+      "channel": "tone1"
+    },
+    {
+      "chip": 2,
+      "channel": "tone2"
+    }
+  ],
+  "peak_active_tones": 2,
+  "peak_active_noise": 0,
+  "peak_active_total": 2,
+  "peak_active_per_chip": [
+    0,
+    0,
+    2
+  ],
+  "cue_write_count": 100,
+  "debugger_frame_origin": 3820,
+  "cpu_cycle_origin": 161401083
+}

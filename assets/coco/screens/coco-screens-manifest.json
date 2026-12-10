@@ -1,0 +1,232 @@
+{
+  "schema_version": "retro-design-v1",
+  "display_mode": "256x225x16 RGB",
+  "loading_mode": "256x192x16 RGB",
+  "game_content_grid": [
+    32,
+    28
+  ],
+  "loading_content_grid": [
+    32,
+    24
+  ],
+  "active_arcade_viewport": [
+    16,
+    0,
+    224,
+    224
+  ],
+  "quantized_mame_comparisons": 13,
+  "quantized_mame_different_pixels": 0,
+  "screens": [
+    {
+      "name": "coco-attract-demo",
+      "tmx": "tiled/screens/coco-attract-demo.tmx",
+      "preview": "assets/coco/screens/coco-attract-demo.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "5cd2f62fb098e8c447f4d483413347f332020e2ae0031ab1c1ade814cf99457a",
+      "png_sha256": "1d60fcbdb7e48d6e23a21587d0cd12b3cecbf3ce5a147cfff89a9c32fa08aa53"
+    },
+    {
+      "name": "coco-attract-game-start",
+      "tmx": "tiled/screens/coco-attract-game-start.tmx",
+      "preview": "assets/coco/screens/coco-attract-game-start.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "ee7709393202f73e782befbc49fdc7c7d32be525274c2a32f10ab3e814532cbc",
+      "png_sha256": "efe74e73c1f4784ff44ee1baa43c6c1ced16e35805fdca6ed71fa6d2a3b5ad44"
+    },
+    {
+      "name": "coco-attract-highscore",
+      "tmx": "tiled/screens/coco-attract-highscore.tmx",
+      "preview": "assets/coco/screens/coco-attract-highscore.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "b3b0d0326d540cba07cb412fbc07c8e55b96b21d633dabd464c75c519ba02715",
+      "png_sha256": "86b6d132deaa0feef77466e7fce83139e1f66299cda41e20992fc2b678caa58e"
+    },
+    {
+      "name": "coco-attract-level-select",
+      "tmx": "tiled/screens/coco-attract-level-select.tmx",
+      "preview": "assets/coco/screens/coco-attract-level-select.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "b172c6988e56dc599d75aade3dbc577b653896be7ab4b855d2139864aab23f40",
+      "png_sha256": "88d73b77b351f417ce52a7b7e1685f5203ce3b865d25f5a77c6623768ae0011d"
+    },
+    {
+      "name": "coco-attract-player-ready",
+      "tmx": "tiled/screens/coco-attract-player-ready.tmx",
+      "preview": "assets/coco/screens/coco-attract-player-ready.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "4543495bdd9101dc98127c1abd6a5afdf3163d4a700af42d74957c0d5d003c99",
+      "png_sha256": "7b92fb0b61693add44f44cbbe50f060db0ffd8166eb899b0edfbe97b6ef17911"
+    },
+    {
+      "name": "coco-attract-title",
+      "tmx": "tiled/screens/coco-attract-title.tmx",
+      "preview": "assets/coco/screens/coco-attract-title.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "f15e0658a1707f3d96bc2f873b0eba94d73898fd304915b8c4e464a2b25ae407",
+      "png_sha256": "1d57b6e4149aa55fad1c7918be62f08a8ba6ba68745cc6d58501f53e749a3e01"
+    },
+    {
+      "name": "coco-bank-hallway-loop",
+      "tmx": "tiled/hallway/coco-bank-hallway-loop.tmx",
+      "preview": "assets/coco/screens/coco-bank-hallway-loop.png",
+      "tile_width": 108,
+      "tile_height": 28,
+      "preview_width": 864,
+      "preview_height": 224,
+      "tmx_sha256": "f03ea24b998fe8870d9725d6507d240286fa9539685981b61b71507eba289699",
+      "png_sha256": "4552745053b4b28e69f26ad8924ee67ce4c98f83a26b40dac127856bd8952210"
+    },
+    {
+      "name": "coco-credits",
+      "tmx": "tiled/screens/coco-credits.tmx",
+      "preview": "assets/coco/screens/coco-credits.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "9300808e7e743112d00707bf482645c12fd177b040ccf5c38a9a66368ed2fdfd",
+      "png_sha256": "363c3bd94ba31f5dcb139a1bff83bb73d413db3c5cd812c188940e210c9de46c"
+    },
+    {
+      "name": "coco-extra-bonus",
+      "tmx": "tiled/screens/coco-extra-bonus.tmx",
+      "preview": "assets/coco/screens/coco-extra-bonus.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "c095d57bd0a82b860290ecda493cc088deef0b4f54be33a1096c749b70eac1f8",
+      "png_sha256": "0e28b5c026320e75deac3eb788c297fc556f73709712724727af715eab489a38"
+    },
+    {
+      "name": "coco-game-over",
+      "tmx": "tiled/screens/coco-game-over.tmx",
+      "preview": "assets/coco/screens/coco-game-over.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "901c2edcf7b3ee1845c83551b3573bb6e4f2807e1bc747732a0fbd5016487716",
+      "png_sha256": "3a812df97caa990066e9222cd694ef953b7bc0865a9b6faac15cf8a54a337f5b"
+    },
+    {
+      "name": "coco-game-start",
+      "tmx": "tiled/screens/coco-game-start.tmx",
+      "preview": "assets/coco/screens/coco-game-start.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "d4a1507458dd8be72cc7755f5eb6ca15003f7326aad374f20a4265e1cb3d7dd8",
+      "png_sha256": "725514b036f15ae9627ab852465e189bf01f7e1653527396a749e090d284104c"
+    },
+    {
+      "name": "coco-gameplay",
+      "tmx": "tiled/screens/coco-gameplay.tmx",
+      "preview": "assets/coco/screens/coco-gameplay.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "7eedf3d3acd438ebfacf76f3d87a42d32dfe4709c12e8108f66b384c7ee0e41d",
+      "png_sha256": "06b4ea262b2b5b09b55cb18f57a4c8588634c3339fe6add3fd7876ef5d668b1c"
+    },
+    {
+      "name": "coco-highscore-entry",
+      "tmx": "tiled/screens/coco-highscore-entry.tmx",
+      "preview": "assets/coco/screens/coco-highscore-entry.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "2e807ff5909c2b965707ec62989884b85d7c27fdeceb98e9b436a935b8b8c81c",
+      "png_sha256": "124595c130b486d94afeb25be03a16788687ad8ce1baec4fedb2f955a58e3ba3"
+    },
+    {
+      "name": "coco-keybinds",
+      "tmx": "tiled/screens/coco-keybinds.tmx",
+      "preview": "assets/coco/screens/coco-keybinds.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "1f227f41bd1e157f022c385cfdd92b0764706476cb462da4fc0fd742c6b454e6",
+      "png_sha256": "680c934ef57984304e8695063cfdb6485f5c4d699c4c2621da2a9899e8018bc8"
+    },
+    {
+      "name": "coco-loading-screen",
+      "tmx": "tiled/screens/coco-loading-screen.tmx",
+      "preview": "assets/coco/screens/coco-loading-screen.png",
+      "tile_width": 32,
+      "tile_height": 24,
+      "preview_width": 256,
+      "preview_height": 192,
+      "tmx_sha256": "be30f92c3a73d9501cd51105a3d2a2785cd86ccb33925a24ef96f7180a4a358d",
+      "png_sha256": "7f0d50229b5df97d951f8c36c508920754c667fd2b1f499bfce378d13008e4ef"
+    },
+    {
+      "name": "coco-options",
+      "tmx": "tiled/screens/coco-options.tmx",
+      "preview": "assets/coco/screens/coco-options.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "7dfad9ac0d86fff8b0dad4d897fb34c9b924d7a97955ba729773c2ffc3d75dea",
+      "png_sha256": "bc3143f9866dfa4adfb30fe110d8ca9822fc27c0dfad12c898060344463b4dd6"
+    },
+    {
+      "name": "coco-player-hit",
+      "tmx": "tiled/screens/coco-player-hit.tmx",
+      "preview": "assets/coco/screens/coco-player-hit.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "fc037171ccaa57a7ed7b22bf2792b248e9f0ff06ceac1c6c0729b1ff1ef84af5",
+      "png_sha256": "7e2a1ade26ed3a7a178f61a088ef8eccc41e787f4be13bcbe7cb57c68a4991f8"
+    },
+    {
+      "name": "coco-player-ready",
+      "tmx": "tiled/screens/coco-player-ready.tmx",
+      "preview": "assets/coco/screens/coco-player-ready.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "7f529580f9519fafd0ea9b5cd2464852ef4fcaf3bd75170a822ceb93c376ac79",
+      "png_sha256": "7b92fb0b61693add44f44cbbe50f060db0ffd8166eb899b0edfbe97b6ef17911"
+    },
+    {
+      "name": "coco-round-clear",
+      "tmx": "tiled/screens/coco-round-clear.tmx",
+      "preview": "assets/coco/screens/coco-round-clear.png",
+      "tile_width": 32,
+      "tile_height": 28,
+      "preview_width": 256,
+      "preview_height": 225,
+      "tmx_sha256": "0602ce92ae9aeb8026f5d67f15ed0361931ddcf5e0559420951a85756455ad6b",
+      "png_sha256": "d0a9398457e22f13fccc0847b32e1443a0c2c094273339ae979209cbebdd1bf5"
+    }
+  ]
+}

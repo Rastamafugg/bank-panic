@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoCo 3 and GMC memory plan | Bank Panic</title>
+  <link rel="stylesheet" href="shared/css/wiki.css">
+</head>
+<body class="wiki-shell">
+  <nav class="wiki-nav" aria-label="Project wiki"><a href="index.html">Wiki</a> · <a href="game-design.html">Game design</a> · <a href="coco-layouts.html">CoCo layouts</a> · <a href="roadmap.html">Roadmap</a> · <a href="extraction.html">Extraction</a> · <a href="lessons.html">Lessons</a></nav>
+  <main class="wiki-main">
+    <header class="wiki-header"><h1>CoCo 3 and GMC memory plan</h1></header>
+<p>This page records measured Phase 1 memory use and the remaining planned allocations for the native 6809 Bank Panic port on a 512 KiB CoCo 3 with 64 physical pages of 8 KiB and a four-bank, 64 KiB GMC cartridge. The MMU maps eight CPU-visible windows onto those pages. <a href="release/reference/coco3/memory-map.html">CoCo 3 memory hardware</a></p>
+  <h2 id="phase1-capacity">Phase 1 measured capacity</h2>
+  <p>The Phase 1 verification and manifests record the physical pages and bank payload below. The hallway uses 15 rows per page × 544 bytes per row (8,160 occupied bytes, with 32 bytes free on full pages). The last strip page contains the remaining three rows.</p>
+  <table class="wiki-table">
+    <thead><tr><th scope="col">Physical pages</th><th scope="col">Pages</th><th scope="col">Measured Phase 1 use</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">$00–$03</th><td>4</td><td>Framebuffer A.</td></tr>
+      <tr><th scope="row">$04–$07</th><td>4</td><td>Framebuffer B; boot loading display occupies $04–$06.</td></tr>
+      <tr><th scope="row">$08–$13</th><td>12</td><td>Wrapped hallway strip, at 15 rows/page × 544 B/row.</td></tr>
+      <tr><th scope="row">$24–$29</th><td>6</td><td>Boot staging for gameplay chrome, resident and core images.</td></tr>
+      <tr><th scope="row">$38</th><td>1</td><td>Fixed low RAM page for direct page, stack and shared state.</td></tr>
+      <tr><th scope="row">$3E–$3F</th><td>2</td><td><code>$3E</code> resident; <code>$3F</code> core.</td></tr>
+    </tbody>
+  </table>
+  <p>The 65,536-byte ROM manifest records these used bytes by GMC bank. Each bank has 15,872 readable bytes through offset <code>$3DFF</code>; the highest written offset is <code>$1FFF</code>.</p>
+  <table class="wiki-table">
+    <thead><tr><th scope="col">GMC bank</th><th scope="col">Used</th><th scope="col">Readable limit</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0</th><td>3,443 B</td><td>15,872 B</td><td>Within limit.</td></tr>
+      <tr><th scope="row">1</th><td>786 B</td><td>15,872 B</td><td>Within limit.</td></tr>
+      <tr><th scope="row">2</th><td>883 B</td><td>15,872 B</td><td>Within limit.</td></tr>
+      <tr><th scope="row">3</th><td>534 B</td><td>15,872 B</td><td>Within limit.</td></tr>
+    </tbody>
+  </table>
+  <h2 id="framebuffers">Framebuffers and scanout</h2>
+  <p>At 256 pixels and four bits per pixel, the stride is 128 bytes. A 225-row frame occupies 28,800 bytes and rounds up to four MMU pages. Two contiguous buffers consume eight pages with 3,968 bytes of trailing space per buffer. A 320×225 frame would use 36,000 bytes and five pages, or ten for a pair. For an even pixel x, the packed-byte offset is <code>(y &lt;&lt; 7) + (x &gt;&gt; 1)</code>. A row stays within one page because 128 divides 8,192 exactly.</p>
+  <p>Map the back owner into the draw windows. Finish the background, actors, HUD and final scanline before vertical blank. Publish the new base at vertical blank, then remap the other owner for drawing. Verify the presented page order and guard bytes independently in both emulators. <a href="../assets/coco/screens/coco-screens-manifest.json">Display profile</a> · <a href="release/reference/coco3/gime.html">GIME reference</a></p>
+  <h2 id="ram">Additional planned physical page allocation</h2>
+  <table class="wiki-table">
+    <thead><tr><th scope="col">Physical pages</th><th scope="col">Page count</th><th scope="col">Planned use</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">$14–$1B</th><td>8</td><td>Visitor and shutter graphics.</td></tr>
+      <tr><th scope="row">$1C–$1F</th><td>4</td><td>HUD, fonts and menu graphics.</td></tr>
+      <tr><th scope="row">$20–$23</th><td>4</td><td>Audio data and cue directory.</td></tr>
+      <tr><th scope="row">$2A–$33</th><td>10</td><td>Screen data, event tables and engine overlays.</td></tr>
+      <tr><th scope="row">$34–$37</th><td>4</td><td>Scratch and growth reserve.</td></tr>
+      <tr><th scope="row">$39–$3D</th><td>5</td><td>Unallocated growth reserve.</td></tr>
+    </tbody>
+  </table>
+  <p>The proposed resident CPU layout keeps <code>$0000–$1FFF</code> fixed for state and stack, exposes the four drawing pages at <code>$2000–$9FFF</code>, and uses <code>$A000–$BFFF</code> as a scoped asset window. Resident code occupies the upper windows after the cartridge handoff. Linker limits and interrupt-vector placement must account for GIME and input/output overlays. Size the graphics and audio allocations again when compiled assets exist. <a href="release/reference/coco3/memory-map.html">MMU and I/O reference</a></p>
+  <h2 id="cache">Flat strip and tile cache</h2>
+  <p>A geometry fixture at 864×224 in packed four-bit pixels uses 432 bytes per row and 96,768 bytes overall, or 12 pages. A byte-aligned slice can copy the viewport in one or two spans per row, depending on wrap. The copy also splits at source page boundaries. Keep shut/open states and actors in separate overlays so updating one slot avoids rewriting the strip.</p>
+  <p>A tile cache can share repeated frame and shutter graphics and leave room for animation poses. Its blitter must handle the sub-tile byte phase of a two-pixel step, the circular seam, clipping and page switching. Benchmark both approaches using the same packed reference, the same scroll path and both framebuffer owners. Measure viewport bytes copied, page switches, peak frame cycles and RAM consumed. <a href="game-design.html#hallway">Reference geometry</a></p>
+  <h2 id="gmc">Cartridge and standalone tester</h2>
+  <p>The Phase 1 GMC image uses four 16 KiB banks, <code>$FF40</code> for bank select and <code>$FF41</code> for PSG writes. The verified per-bank payload limit ends at offset <code>$3DFF</code>, allowing 15,872 readable bytes per bank and 63,488 across four banks; the image container is 65,536 bytes. Actual bank use is recorded in the <a href="#phase1-capacity">Phase 1 capacity table</a>. <a href="lessons.html">Prior-project GMC results</a></p>
+  <p>The build manifest records each ZX0 stream's bank, offset, compressed length, destination page, expanded length and checksum. Verification checks bank signatures and expanded bytes before restoring bank zero and entering all-RAM mode after resident code staging.</p>
+  <p>The proposed standalone tester uses the MMU-disabled top-of-RAM mapping. Reserve <code>$0000–$07FF</code> for direct page, state and stack. A 256×192 packed display starting at <code>$0800</code> occupies <code>$0800–$67FF</code>. Allocate <code>$6800–$BFFF</code> to loader scratch, cue data and capture state. The initial single-window cartridge tester can fit code and its stream directory within the prior project's proven <code>$C000–$DFFF</code> window. Establish banked visibility with signatures before extending those reads. <a href="lessons.html">Tester precedent</a> · <a href="roadmap.html#phases">Tester exit criteria</a></p>
+    <footer class="wiki-footer"><a href="lessons.html">Shared lessons</a> · <a href="release/reference/index.html">Hardware and assembly reference</a> · <a href="../README.md">README</a></footer>
+  </main>
+</body>
+</html>

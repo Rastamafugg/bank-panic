@@ -1,0 +1,40 @@
+{
+  "id": 2,
+  "name": "round-clear and EXTRA-completion music",
+  "duration_frames": 350,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 403,
+  "events": "cue-02/events.tsv.gz",
+  "sha256": "b6d70d227981e58e9d8c2654d09243cd4cfb273b5ac08fefcd37ffcc664e9d2b",
+  "uncompressed_sha256": "53f0a436fc790ee1e12472e9d6446af22fee4ca916df7f8f2fa231e954c62616",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    0
+  ],
+  "active_channels": [
+    {
+      "chip": 0,
+      "channel": "tone0"
+    },
+    {
+      "chip": 0,
+      "channel": "tone1"
+    },
+    {
+      "chip": 0,
+      "channel": "tone2"
+    }
+  ],
+  "peak_active_tones": 3,
+  "peak_active_noise": 0,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    3,
+    0,
+    0
+  ],
+  "cue_write_count": 361,
+  "debugger_frame_origin": 2643,
+  "cpu_cycle_origin": 111684604
+}

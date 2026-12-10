@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="28" height="28" tilewidth="8" tileheight="8" infinite="0" backgroundcolor="#000000" nextlayerid="2" nextobjectid="1">
+  <properties>
+    <property name="schema_version" type="string" value="retro-design-v1" />
+    <property name="screen-role" type="string" value="Bomb scene at displayed door 11" />
+    <property name="hardware_width" type="int" value="224" />
+    <property name="hardware_height" type="int" value="224" />
+    <property name="source_capture" type="string" value="assets/arcade/screens/bomb-door.json" />
+    <property name="capture_frame" type="int" value="6362" />
+    <property name="capture_run" type="string" value="natural attract; no input or RAM injection" />
+    <property name="capture_schema" type="string" value="bankp-bomb-reference-v1" />
+    <property name="logical_door_index" type="int" value="10" />
+    <property name="displayed_door_number" type="int" value="11" />
+    <property name="visible_door_indices" type="string" value="8,9,10" />
+    <property name="ram_state" type="string" value="{&quot;E02D&quot;: 28, &quot;E073&quot;: 1, &quot;E077&quot;: 4, &quot;E078&quot;: 7}" />
+    <property name="bomb_record" type="string" value="[2, 1, 10, 7, 120, 241, 121, 241, 85, 86]" />
+    <property name="snapshot_limit" type="string" value="Bomb scene at displayed door11; snapshot includes hallway overlay and hat visitor at door10." />
+    <property name="png_sha256" type="string" value="80e326c941591060e80fbc112f146d091ab6d13a16bb9fe9fa1d30520edd07a6" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/gfx1.tsx" />
+  <tileset firstgid="32769" source="../tilesets/gfx1-opaque.tsx" />
+  <tileset firstgid="65537" source="../tilesets/gfx2.tsx" />
+  <tileset firstgid="98305" source="../tilesets/gfx2-opaque.tsx" />
+  <imagelayer id="1" name="MAME reference">
+    <image source="../../assets/arcade/screens/bomb-door-mame.png" />
+  </imagelayer>
+</map>

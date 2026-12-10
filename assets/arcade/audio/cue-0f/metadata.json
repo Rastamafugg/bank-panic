@@ -1,0 +1,40 @@
+{
+  "id": 15,
+  "name": "sheriff introduction animation effect",
+  "duration_frames": 29,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 74,
+  "events": "cue-0f/events.tsv.gz",
+  "sha256": "0f884107353f5d2bb78a62364bf788a2e81ad199064fe01996841b6606d807da",
+  "uncompressed_sha256": "51260df08baf8a8660625505c88b697099a6567417ba2fdea287efc55069e141",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    1
+  ],
+  "active_channels": [
+    {
+      "chip": 1,
+      "channel": "tone1"
+    },
+    {
+      "chip": 1,
+      "channel": "tone2"
+    },
+    {
+      "chip": 1,
+      "channel": "noise"
+    }
+  ],
+  "peak_active_tones": 2,
+  "peak_active_noise": 1,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    0,
+    3,
+    0
+  ],
+  "cue_write_count": 32,
+  "debugger_frame_origin": 4237,
+  "cpu_cycle_origin": 179015156
+}

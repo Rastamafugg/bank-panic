@@ -1,0 +1,36 @@
+{
+  "id": 9,
+  "name": "visitor outcome effect",
+  "duration_frames": 18,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 142,
+  "events": "cue-09/events.tsv.gz",
+  "sha256": "a28285b94ac56ffb93e745cc695b882adc66417f6fc1abb33f5bffbd85c151b2",
+  "uncompressed_sha256": "3895a294aae92bc914c0976b79cafe076578ee9b50b65e9ea4f91f2f0fa80ccc",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    2
+  ],
+  "active_channels": [
+    {
+      "chip": 2,
+      "channel": "tone1"
+    },
+    {
+      "chip": 2,
+      "channel": "tone2"
+    }
+  ],
+  "peak_active_tones": 2,
+  "peak_active_noise": 0,
+  "peak_active_total": 2,
+  "peak_active_per_chip": [
+    0,
+    0,
+    2
+  ],
+  "cue_write_count": 100,
+  "debugger_frame_origin": 3838,
+  "cpu_cycle_origin": 162161397
+}

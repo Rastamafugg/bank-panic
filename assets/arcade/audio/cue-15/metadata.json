@@ -1,0 +1,36 @@
+{
+  "id": 21,
+  "name": "deposit / robber outcome effect",
+  "duration_frames": 20,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 95,
+  "events": "cue-15/events.tsv.gz",
+  "sha256": "4b20ba8cbf4446dc9c7c947faea1baaea68c9efdf03c2c71ef50f581b6523c88",
+  "uncompressed_sha256": "5643d832e6e49cdd5a36fef59ef72e35d55c1cc1a6176a90227b2e4d8db07cbe",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    2
+  ],
+  "active_channels": [
+    {
+      "chip": 2,
+      "channel": "tone1"
+    },
+    {
+      "chip": 2,
+      "channel": "noise"
+    }
+  ],
+  "peak_active_tones": 1,
+  "peak_active_noise": 1,
+  "peak_active_total": 2,
+  "peak_active_per_chip": [
+    0,
+    0,
+    2
+  ],
+  "cue_write_count": 53,
+  "debugger_frame_origin": 4580,
+  "cpu_cycle_origin": 193503483
+}

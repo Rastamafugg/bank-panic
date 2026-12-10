@@ -1,0 +1,36 @@
+{
+  "id": 5,
+  "name": "player gunshot",
+  "duration_frames": 98,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 140,
+  "events": "cue-05/events.tsv.gz",
+  "sha256": "dc088792bd762913154cef2d37e7cf8bced2b1090693fca004595194a2b243da",
+  "uncompressed_sha256": "803b0976fa9fbeb06baf012cae4fb576a6544e60bc63cdd6788606debf31145a",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    1
+  ],
+  "active_channels": [
+    {
+      "chip": 1,
+      "channel": "tone1"
+    },
+    {
+      "chip": 1,
+      "channel": "noise"
+    }
+  ],
+  "peak_active_tones": 1,
+  "peak_active_noise": 1,
+  "peak_active_total": 2,
+  "peak_active_per_chip": [
+    0,
+    2,
+    0
+  ],
+  "cue_write_count": 98,
+  "debugger_frame_origin": 3285,
+  "cpu_cycle_origin": 138802683
+}

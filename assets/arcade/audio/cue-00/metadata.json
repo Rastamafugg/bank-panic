@@ -1,0 +1,40 @@
+{
+  "id": 0,
+  "name": "hallway music",
+  "duration_frames": 2067,
+  "termination": "loop",
+  "loop_start_frame": 18,
+  "write_count": 3628,
+  "events": "cue-00/events.tsv.gz",
+  "sha256": "ce64efa05f936648d83db595bdb8a6c18f1848b417b7a4a0db181d29f4e597b3",
+  "uncompressed_sha256": "871fad5a7631481b269707e12a29195a40739f066cd969bf8bd2b343a70cb7bd",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    0
+  ],
+  "active_channels": [
+    {
+      "chip": 0,
+      "channel": "tone0"
+    },
+    {
+      "chip": 0,
+      "channel": "tone1"
+    },
+    {
+      "chip": 0,
+      "channel": "tone2"
+    }
+  ],
+  "peak_active_tones": 3,
+  "peak_active_noise": 0,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    3,
+    0,
+    0
+  ],
+  "cue_write_count": 3586,
+  "debugger_frame_origin": 178,
+  "cpu_cycle_origin": 7563000
+}

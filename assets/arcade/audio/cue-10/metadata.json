@@ -1,0 +1,36 @@
+{
+  "id": 16,
+  "name": "robber hit effect",
+  "duration_frames": 36,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 126,
+  "events": "cue-10/events.tsv.gz",
+  "sha256": "100e7cf27741f730b7b04ab90132136f4734b0de114f8a74146772d6a087233d",
+  "uncompressed_sha256": "cd18cc0653dfab7b11a64452454d1680b4e90cba34ff5d67938b0d5a30c07204",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    2
+  ],
+  "active_channels": [
+    {
+      "chip": 2,
+      "channel": "tone0"
+    },
+    {
+      "chip": 2,
+      "channel": "tone1"
+    }
+  ],
+  "peak_active_tones": 2,
+  "peak_active_noise": 0,
+  "peak_active_total": 2,
+  "peak_active_per_chip": [
+    0,
+    0,
+    2
+  ],
+  "cue_write_count": 84,
+  "debugger_frame_origin": 4266,
+  "cpu_cycle_origin": 180240121
+}

@@ -1,0 +1,1107 @@
+{
+  "schema": "bankp-audio-manifest-v1",
+  "driver": "bankp",
+  "mame_version": "0.220",
+  "frame_rate_hz": 61.03409090909091,
+  "cpu_clock_hz": 2578080,
+  "method": "Original ROM DA04 and DB6B; A=ID DE=0 C=0; NMI disabled, foreground parked in RAM; DB6B invoked once per video frame. DA F3 resets and silences all chips before each cue.",
+  "timestamp": "Frame and CPU cycle relative to the first reset-preamble write, from debugger screen frame and totalcycles. Frame_done callback numbering has a different origin and is used only for duration/loop intervals.",
+  "loop_detection": "Repeated complete 153-byte sequencer state after startup, with active voice; stored interval includes first repetition.",
+  "captures": [
+    {
+      "id": 0,
+      "name": "hallway music",
+      "duration_frames": 2067,
+      "termination": "loop",
+      "loop_start_frame": 18,
+      "write_count": 3628,
+      "events": "cue-00/events.tsv.gz",
+      "sha256": "ce64efa05f936648d83db595bdb8a6c18f1848b417b7a4a0db181d29f4e597b3",
+      "uncompressed_sha256": "871fad5a7631481b269707e12a29195a40739f066cd969bf8bd2b343a70cb7bd",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        0
+      ],
+      "active_channels": [
+        {
+          "chip": 0,
+          "channel": "tone0"
+        },
+        {
+          "chip": 0,
+          "channel": "tone1"
+        },
+        {
+          "chip": 0,
+          "channel": "tone2"
+        }
+      ],
+      "peak_active_tones": 3,
+      "peak_active_noise": 0,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        3,
+        0,
+        0
+      ],
+      "cue_write_count": 3586,
+      "debugger_frame_origin": 178,
+      "cpu_cycle_origin": 7563000
+    },
+    {
+      "id": 1,
+      "name": "round-start music",
+      "duration_frames": 398,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 500,
+      "events": "cue-01/events.tsv.gz",
+      "sha256": "36b6097883feff30fe629de0351fa48165b283c847423e98b6f22e5041704fc0",
+      "uncompressed_sha256": "30302f0a26eeb4d7685139f23bf671fff5b847dbf1fc839d30231a70fca7f4cd",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        0
+      ],
+      "active_channels": [
+        {
+          "chip": 0,
+          "channel": "tone0"
+        },
+        {
+          "chip": 0,
+          "channel": "tone1"
+        },
+        {
+          "chip": 0,
+          "channel": "tone2"
+        }
+      ],
+      "peak_active_tones": 3,
+      "peak_active_noise": 0,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        3,
+        0,
+        0
+      ],
+      "cue_write_count": 458,
+      "debugger_frame_origin": 2245,
+      "cpu_cycle_origin": 94873077
+    },
+    {
+      "id": 2,
+      "name": "round-clear and EXTRA-completion music",
+      "duration_frames": 350,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 403,
+      "events": "cue-02/events.tsv.gz",
+      "sha256": "b6d70d227981e58e9d8c2654d09243cd4cfb273b5ac08fefcd37ffcc664e9d2b",
+      "uncompressed_sha256": "53f0a436fc790ee1e12472e9d6446af22fee4ca916df7f8f2fa231e954c62616",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        0
+      ],
+      "active_channels": [
+        {
+          "chip": 0,
+          "channel": "tone0"
+        },
+        {
+          "chip": 0,
+          "channel": "tone1"
+        },
+        {
+          "chip": 0,
+          "channel": "tone2"
+        }
+      ],
+      "peak_active_tones": 3,
+      "peak_active_noise": 0,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        3,
+        0,
+        0
+      ],
+      "cue_write_count": 361,
+      "debugger_frame_origin": 2643,
+      "cpu_cycle_origin": 111684604
+    },
+    {
+      "id": 3,
+      "name": "game-over music",
+      "duration_frames": 242,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 412,
+      "events": "cue-03/events.tsv.gz",
+      "sha256": "ddaae146eb7111e98686b7a412f9f930c6aa0136a6cfb78b666f360d022b2124",
+      "uncompressed_sha256": "860cd675130cbc8d01e3ec862518b3aa836e49c043d91ca38f8e6309a629b6db",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        0
+      ],
+      "active_channels": [
+        {
+          "chip": 0,
+          "channel": "tone0"
+        },
+        {
+          "chip": 0,
+          "channel": "tone1"
+        },
+        {
+          "chip": 0,
+          "channel": "tone2"
+        }
+      ],
+      "peak_active_tones": 3,
+      "peak_active_noise": 0,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        3,
+        0,
+        0
+      ],
+      "cue_write_count": 370,
+      "debugger_frame_origin": 2993,
+      "cpu_cycle_origin": 126468604
+    },
+    {
+      "id": 4,
+      "name": "coin-credit jingle",
+      "duration_frames": 50,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 168,
+      "events": "cue-04/events.tsv.gz",
+      "sha256": "cc1010423d7408b657281a10bbe580f724f006481b0a804c3381ed9ec6d66dcb",
+      "uncompressed_sha256": "2411322f96264835d19b9a49ae6f76479250357073aae737602c44790bae6295",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        0
+      ],
+      "active_channels": [
+        {
+          "chip": 0,
+          "channel": "tone0"
+        },
+        {
+          "chip": 0,
+          "channel": "tone1"
+        },
+        {
+          "chip": 0,
+          "channel": "tone2"
+        }
+      ],
+      "peak_active_tones": 3,
+      "peak_active_noise": 0,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        3,
+        0,
+        0
+      ],
+      "cue_write_count": 126,
+      "debugger_frame_origin": 3235,
+      "cpu_cycle_origin": 136690681
+    },
+    {
+      "id": 5,
+      "name": "player gunshot",
+      "duration_frames": 98,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 140,
+      "events": "cue-05/events.tsv.gz",
+      "sha256": "dc088792bd762913154cef2d37e7cf8bced2b1090693fca004595194a2b243da",
+      "uncompressed_sha256": "803b0976fa9fbeb06baf012cae4fb576a6544e60bc63cdd6788606debf31145a",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        1
+      ],
+      "active_channels": [
+        {
+          "chip": 1,
+          "channel": "tone1"
+        },
+        {
+          "chip": 1,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 1,
+      "peak_active_noise": 1,
+      "peak_active_total": 2,
+      "peak_active_per_chip": [
+        0,
+        2,
+        0
+      ],
+      "cue_write_count": 98,
+      "debugger_frame_origin": 3285,
+      "cpu_cycle_origin": 138802683
+    },
+    {
+      "id": 6,
+      "name": "robber firing / player-hit burst",
+      "duration_frames": 51,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 84,
+      "events": "cue-06/events.tsv.gz",
+      "sha256": "961e94dc9bd9673a3161d73ed556e85ca41eb468584a107657ce2e0b556ae360",
+      "uncompressed_sha256": "1db17de3efd66bb7c2fb057f3433ae368f028ea9795d656926e95ac68e76d7ca",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        1
+      ],
+      "active_channels": [
+        {
+          "chip": 1,
+          "channel": "tone1"
+        },
+        {
+          "chip": 1,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 1,
+      "peak_active_noise": 1,
+      "peak_active_total": 2,
+      "peak_active_per_chip": [
+        0,
+        2,
+        0
+      ],
+      "cue_write_count": 42,
+      "debugger_frame_origin": 3383,
+      "cpu_cycle_origin": 142942201
+    },
+    {
+      "id": 7,
+      "name": "visitor-shot failure music",
+      "duration_frames": 386,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 822,
+      "events": "cue-07/events.tsv.gz",
+      "sha256": "2ebcb7aa9e4524b9f67b92f324fa68e7b15e91f3f03226e4b435da57c4d5d259",
+      "uncompressed_sha256": "337c2711d52be7841873bd7c0724b5af700cfb96c7d0c946d5c9e4694e4216a2",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        0
+      ],
+      "active_channels": [
+        {
+          "chip": 0,
+          "channel": "tone0"
+        },
+        {
+          "chip": 0,
+          "channel": "tone1"
+        },
+        {
+          "chip": 0,
+          "channel": "tone2"
+        }
+      ],
+      "peak_active_tones": 3,
+      "peak_active_noise": 0,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        3,
+        0,
+        0
+      ],
+      "cue_write_count": 780,
+      "debugger_frame_origin": 3434,
+      "cpu_cycle_origin": 145096442
+    },
+    {
+      "id": 8,
+      "name": "visitor appearance effect",
+      "duration_frames": 18,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 142,
+      "events": "cue-08/events.tsv.gz",
+      "sha256": "113fb3bbe6df2994007661e596395d88a17921db00290df94c8c9980bf9111d2",
+      "uncompressed_sha256": "ac9abc941fa868305dfb0ea80a3a13ec60267fa29f3ed99a9fda7be7b4816027",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone1"
+        },
+        {
+          "chip": 2,
+          "channel": "tone2"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 0,
+      "peak_active_total": 2,
+      "peak_active_per_chip": [
+        0,
+        0,
+        2
+      ],
+      "cue_write_count": 100,
+      "debugger_frame_origin": 3820,
+      "cpu_cycle_origin": 161401083
+    },
+    {
+      "id": 9,
+      "name": "visitor outcome effect",
+      "duration_frames": 18,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 142,
+      "events": "cue-09/events.tsv.gz",
+      "sha256": "a28285b94ac56ffb93e745cc695b882adc66417f6fc1abb33f5bffbd85c151b2",
+      "uncompressed_sha256": "3895a294aae92bc914c0976b79cafe076578ee9b50b65e9ea4f91f2f0fa80ccc",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone1"
+        },
+        {
+          "chip": 2,
+          "channel": "tone2"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 0,
+      "peak_active_total": 2,
+      "peak_active_per_chip": [
+        0,
+        0,
+        2
+      ],
+      "cue_write_count": 100,
+      "debugger_frame_origin": 3838,
+      "cpu_cycle_origin": 162161397
+    },
+    {
+      "id": 10,
+      "name": "bonus-tally tick",
+      "duration_frames": 5,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 48,
+      "events": "cue-0a/events.tsv.gz",
+      "sha256": "39967ef08a57214267b9ce53849dd97a9f6a1d82d42e55531746dd1e7d57eeb3",
+      "uncompressed_sha256": "261c7a97ef2763fa85144ee87a646f1505c79d472a05aef31216429466c0cea5",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        1
+      ],
+      "active_channels": [
+        {
+          "chip": 1,
+          "channel": "tone0"
+        }
+      ],
+      "peak_active_tones": 1,
+      "peak_active_noise": 0,
+      "peak_active_total": 1,
+      "peak_active_per_chip": [
+        0,
+        1,
+        0
+      ],
+      "cue_write_count": 6,
+      "debugger_frame_origin": 3856,
+      "cpu_cycle_origin": 162921721
+    },
+    {
+      "id": 11,
+      "name": "explosion layer on chip 2 (alias of 0C)",
+      "duration_frames": 106,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 79,
+      "events": "cue-0b/events.tsv.gz",
+      "sha256": "98e2d3b1b1d02c89d3f84377aea31e38041bbd889d6e4db289bda6f73d8aaa14",
+      "uncompressed_sha256": "dbd9f5a97b232551aef1ac27bb5b38e2ddfd2ba9b82257489c63aa938f77423f",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone0"
+        },
+        {
+          "chip": 2,
+          "channel": "tone1"
+        },
+        {
+          "chip": 2,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 1,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        0,
+        0,
+        3
+      ],
+      "cue_write_count": 37,
+      "debugger_frame_origin": 3861,
+      "cpu_cycle_origin": 163132922
+    },
+    {
+      "id": 12,
+      "name": "bomb explosion layer on chip 2",
+      "duration_frames": 106,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 79,
+      "events": "cue-0c/events.tsv.gz",
+      "sha256": "87a698edcf6f82fee90e40a54b84094ee47c2314a372dfd0137c85334a944251",
+      "uncompressed_sha256": "f25a1ea2aaa5e922fc6e32c801e4c58422e3235ec89a58a4f04f42182de18729",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone0"
+        },
+        {
+          "chip": 2,
+          "channel": "tone1"
+        },
+        {
+          "chip": 2,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 1,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        0,
+        0,
+        3
+      ],
+      "cue_write_count": 37,
+      "debugger_frame_origin": 3967,
+      "cpu_cycle_origin": 167610363
+    },
+    {
+      "id": 13,
+      "name": "bomb fuse tick / award completion",
+      "duration_frames": 36,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 56,
+      "events": "cue-0d/events.tsv.gz",
+      "sha256": "d5c55face29b6e6af94e3ec1754e665c46850184a770aa4b1fe6de4582182566",
+      "uncompressed_sha256": "8e6cf7c0def91835bc78191a14956614efc9a94dcc1ce70c338e7a1eacec8b34",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        1
+      ],
+      "active_channels": [
+        {
+          "chip": 1,
+          "channel": "tone0"
+        }
+      ],
+      "peak_active_tones": 1,
+      "peak_active_noise": 0,
+      "peak_active_total": 1,
+      "peak_active_per_chip": [
+        0,
+        1,
+        0
+      ],
+      "cue_write_count": 14,
+      "debugger_frame_origin": 4073,
+      "cpu_cycle_origin": 172087804
+    },
+    {
+      "id": 14,
+      "name": "bomb explosion layer on chip 1",
+      "duration_frames": 128,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 91,
+      "events": "cue-0e/events.tsv.gz",
+      "sha256": "97be601f65aeb1b0190dc43bb45262982fba2155249a8b28e798fceaca5dbeed",
+      "uncompressed_sha256": "6aac7e7d48be6831024042a5a510e8c4c9260720760c247e57c34d1b6968072c",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        1
+      ],
+      "active_channels": [
+        {
+          "chip": 1,
+          "channel": "tone0"
+        },
+        {
+          "chip": 1,
+          "channel": "tone1"
+        },
+        {
+          "chip": 1,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 1,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        0,
+        3,
+        0
+      ],
+      "cue_write_count": 49,
+      "debugger_frame_origin": 4109,
+      "cpu_cycle_origin": 173608440
+    },
+    {
+      "id": 15,
+      "name": "sheriff introduction animation effect",
+      "duration_frames": 29,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 74,
+      "events": "cue-0f/events.tsv.gz",
+      "sha256": "0f884107353f5d2bb78a62364bf788a2e81ad199064fe01996841b6606d807da",
+      "uncompressed_sha256": "51260df08baf8a8660625505c88b697099a6567417ba2fdea287efc55069e141",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        1
+      ],
+      "active_channels": [
+        {
+          "chip": 1,
+          "channel": "tone1"
+        },
+        {
+          "chip": 1,
+          "channel": "tone2"
+        },
+        {
+          "chip": 1,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 1,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        0,
+        3,
+        0
+      ],
+      "cue_write_count": 32,
+      "debugger_frame_origin": 4237,
+      "cpu_cycle_origin": 179015156
+    },
+    {
+      "id": 16,
+      "name": "robber hit effect",
+      "duration_frames": 36,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 126,
+      "events": "cue-10/events.tsv.gz",
+      "sha256": "100e7cf27741f730b7b04ab90132136f4734b0de114f8a74146772d6a087233d",
+      "uncompressed_sha256": "cd18cc0653dfab7b11a64452454d1680b4e90cba34ff5d67938b0d5a30c07204",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone0"
+        },
+        {
+          "chip": 2,
+          "channel": "tone1"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 0,
+      "peak_active_total": 2,
+      "peak_active_per_chip": [
+        0,
+        0,
+        2
+      ],
+      "cue_write_count": 84,
+      "debugger_frame_origin": 4266,
+      "cpu_cycle_origin": 180240121
+    },
+    {
+      "id": 17,
+      "name": "hat shot effect",
+      "duration_frames": 11,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 90,
+      "events": "cue-11/events.tsv.gz",
+      "sha256": "98fe347677e9a8a1212d65a858c6cd1a8da19829ff7e02259cd5cd0ebffc80a5",
+      "uncompressed_sha256": "9988ec69a714def33e8ac37e0bb9dea7a18ab7b1e45780b932e4c23cb1089277",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone0"
+        },
+        {
+          "chip": 2,
+          "channel": "tone1"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 0,
+      "peak_active_total": 2,
+      "peak_active_per_chip": [
+        0,
+        0,
+        2
+      ],
+      "cue_write_count": 48,
+      "debugger_frame_origin": 4302,
+      "cpu_cycle_origin": 181760761
+    },
+    {
+      "id": 18,
+      "name": "explosion layer on chip 2 (alias of 13)",
+      "duration_frames": 130,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 79,
+      "events": "cue-12/events.tsv.gz",
+      "sha256": "180a9b01b7625ef00a2ca3e5c0492fa5d32ee7d6a03f5ece56a595f0cd8a7456",
+      "uncompressed_sha256": "481a1eb07d1b6f6750a28eb6d01b32265540c94b6b2ddc27fb596a5951cdfa5c",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone0"
+        },
+        {
+          "chip": 2,
+          "channel": "tone1"
+        },
+        {
+          "chip": 2,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 1,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        0,
+        0,
+        3
+      ],
+      "cue_write_count": 37,
+      "debugger_frame_origin": 4313,
+      "cpu_cycle_origin": 182225396
+    },
+    {
+      "id": 19,
+      "name": "bomb explosion layer on chip 0",
+      "duration_frames": 130,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 79,
+      "events": "cue-13/events.tsv.gz",
+      "sha256": "6ec59a45a7046385b8b358ba7e566423817b7805f4b4b096e6938a01e4616d83",
+      "uncompressed_sha256": "2f5541d6a0b1b59e9da6f90f1957005ada0d805aba0a19008f54691366806c16",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        0
+      ],
+      "active_channels": [
+        {
+          "chip": 0,
+          "channel": "tone0"
+        },
+        {
+          "chip": 0,
+          "channel": "tone1"
+        },
+        {
+          "chip": 0,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 1,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        3,
+        0,
+        0
+      ],
+      "cue_write_count": 37,
+      "debugger_frame_origin": 4443,
+      "cpu_cycle_origin": 187716599
+    },
+    {
+      "id": 20,
+      "name": "extra life",
+      "duration_frames": 7,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 54,
+      "events": "cue-14/events.tsv.gz",
+      "sha256": "edfe8367e7837a81349b3a6583b2233c761e9ff3a8d557b52b1de4d514101e0d",
+      "uncompressed_sha256": "b6764669f0db87719651af461ff55063cb2ca76aae73a23b7079564a8d433f2b",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone0"
+        },
+        {
+          "chip": 2,
+          "channel": "tone1"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 0,
+      "peak_active_total": 2,
+      "peak_active_per_chip": [
+        0,
+        0,
+        2
+      ],
+      "cue_write_count": 12,
+      "debugger_frame_origin": 4573,
+      "cpu_cycle_origin": 193207798
+    },
+    {
+      "id": 21,
+      "name": "deposit / robber outcome effect",
+      "duration_frames": 20,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 95,
+      "events": "cue-15/events.tsv.gz",
+      "sha256": "4b20ba8cbf4446dc9c7c947faea1baaea68c9efdf03c2c71ef50f581b6523c88",
+      "uncompressed_sha256": "5643d832e6e49cdd5a36fef59ef72e35d55c1cc1a6176a90227b2e4d8db07cbe",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone1"
+        },
+        {
+          "chip": 2,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 1,
+      "peak_active_noise": 1,
+      "peak_active_total": 2,
+      "peak_active_per_chip": [
+        0,
+        0,
+        2
+      ],
+      "cue_write_count": 53,
+      "debugger_frame_origin": 4580,
+      "cpu_cycle_origin": 193503483
+    },
+    {
+      "id": 22,
+      "name": "dollar tally / door-marker animation effect",
+      "duration_frames": 16,
+      "termination": "completed",
+      "loop_start_frame": null,
+      "write_count": 65,
+      "events": "cue-16/events.tsv.gz",
+      "sha256": "3f4978e2bd8df81c24210df5b204b2901b2b8eeee524fba41dd06e0150c376f0",
+      "uncompressed_sha256": "51b7c1759c26851960192e3d48914d2451e17be42b89ded77b722e2902b1aa44",
+      "reset_preamble_writes": 42,
+      "active_chips": [
+        2
+      ],
+      "active_channels": [
+        {
+          "chip": 2,
+          "channel": "tone1"
+        },
+        {
+          "chip": 2,
+          "channel": "tone2"
+        },
+        {
+          "chip": 2,
+          "channel": "noise"
+        }
+      ],
+      "peak_active_tones": 2,
+      "peak_active_noise": 1,
+      "peak_active_total": 3,
+      "peak_active_per_chip": [
+        0,
+        0,
+        3
+      ],
+      "cue_write_count": 23,
+      "debugger_frame_origin": 4600,
+      "cpu_cycle_origin": 194348275
+    }
+  ],
+  "gmc_voice_reduction": {
+    "capacity": {
+      "tones": 3,
+      "noise": 1
+    },
+    "music_sfx_capacity_bounds": [
+      {
+        "cue_id": 1,
+        "sum_individual_peak_tones": 6,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": [
+          0
+        ]
+      },
+      {
+        "cue_id": 2,
+        "sum_individual_peak_tones": 6,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": [
+          0
+        ]
+      },
+      {
+        "cue_id": 3,
+        "sum_individual_peak_tones": 6,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": [
+          0
+        ]
+      },
+      {
+        "cue_id": 4,
+        "sum_individual_peak_tones": 6,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": [
+          0
+        ]
+      },
+      {
+        "cue_id": 5,
+        "sum_individual_peak_tones": 4,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 6,
+        "sum_individual_peak_tones": 4,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 7,
+        "sum_individual_peak_tones": 6,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": [
+          0
+        ]
+      },
+      {
+        "cue_id": 8,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 9,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 10,
+        "sum_individual_peak_tones": 4,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 11,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 12,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 13,
+        "sum_individual_peak_tones": 4,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 14,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 15,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 16,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 17,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 18,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 19,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": [
+          0
+        ]
+      },
+      {
+        "cue_id": 20,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 0,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 21,
+        "sum_individual_peak_tones": 4,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      },
+      {
+        "cue_id": 22,
+        "sum_individual_peak_tones": 5,
+        "sum_individual_peak_noise": 1,
+        "exceeds_gmc_capacity": true,
+        "kind": "capacity upper bound; relative phase not simulated",
+        "shared_arcade_chips": []
+      }
+    ],
+    "strategy": [
+      "Keep three logical music voices, but release the quietest/lowest-priority voice during critical player-shot, hit, bomb, or unfair effects.",
+      "Preserve attack transients and noise for gunshots/explosions; noise has a separate arbiter, with lethal/bomb effects above ambience.",
+      "Treat round-start, clear, game-over and EXTRA jingles as music replacements, not additive effects.",
+      "Merge only identical tone period/envelope streams; serialize remaining deposit/hat/tally effects or steal a music voice, restoring its current logical state afterward."
+    ],
+    "limits": "Peak counts measure non-muted PSG attenuation registers, not perceptual loudness. Pair bounds sum isolated peaks and do not prove exact worst-case timing overlap; same-chip ROM contexts can replace one another.",
+    "bomb_explosion": {
+      "simultaneous_cue_ids": [
+        12,
+        14,
+        19
+      ],
+      "isolated_peak_sum": {
+        "tones": 6,
+        "noise": 3
+      },
+      "limit": "Capacity upper bound from isolated captures; native caller 221D-223B starts all three layers."
+    }
+  },
+  "provenance": {
+    "mame_version": "0.220 (unknown)",
+    "rom_archive_sha256": "9168ab1e6a15a05c8ef74e4562c7b5b025d3f9556e8882a3e83bb7f55b8df7d4",
+    "capture_script_sha256": "492a1a123ae389f47c8a3ab737a0064b3353f45563a0f81db18ef2eb2f2db945",
+    "maincpu_program_sha256": "6db5206ee798bb787727076043a5f5af81ff6bc0ece115d38190a194304685b0"
+  },
+  "raw_trace_sha256": "ea242b9982d54d50527a24beea580b6be723d1f624145bacb9342f445e79c25c",
+  "packaging_script_sha256": "a6f0c6ecea3238b4008cf5dadd885ab89d2bc0e1833cd05ad993148fccb27a9b"
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": "retro-design-v1",
+  "comparisons": [
+    {
+      "screen": "attract-title",
+      "different_pixels": 0
+    },
+    {
+      "screen": "attract-level-select",
+      "different_pixels": 0
+    },
+    {
+      "screen": "attract-player-ready",
+      "different_pixels": 0
+    },
+    {
+      "screen": "attract-game-start",
+      "different_pixels": 0
+    },
+    {
+      "screen": "attract-hallway",
+      "different_pixels": 0
+    },
+    {
+      "screen": "attract-unfair",
+      "different_pixels": 0
+    },
+    {
+      "screen": "attract-life-lost",
+      "different_pixels": 0
+    },
+    {
+      "screen": "attract-customer-and-robber",
+      "different_pixels": 0
+    },
+    {
+      "screen": "attract-game-over",
+      "different_pixels": 0
+    },
+    {
+      "screen": "credit-push-start",
+      "different_pixels": 0
+    },
+    {
+      "screen": "player-ready",
+      "different_pixels": 0
+    },
+    {
+      "screen": "game-start",
+      "different_pixels": 0
+    },
+    {
+      "screen": "gameplay",
+      "different_pixels": 0
+    },
+    {
+      "screen": "customer-deposit",
+      "different_pixels": 0
+    },
+    {
+      "screen": "red-robber",
+      "different_pixels": 0
+    },
+    {
+      "screen": "green-robber",
+      "different_pixels": 0
+    },
+    {
+      "screen": "hat-boy",
+      "different_pixels": 0
+    },
+    {
+      "screen": "player-hit",
+      "different_pixels": 0
+    },
+    {
+      "screen": "round-clear-doors",
+      "different_pixels": 0
+    },
+    {
+      "screen": "round-clear-bonus-tally",
+      "different_pixels": 0
+    },
+    {
+      "screen": "extra-completion",
+      "different_pixels": 0
+    },
+    {
+      "screen": "extra-bonus-tally",
+      "different_pixels": 0
+    },
+    {
+      "screen": "game-over",
+      "different_pixels": 0
+    },
+    {
+      "screen": "initials-entry",
+      "different_pixels": 0
+    },
+    {
+      "screen": "high-score-table",
+      "different_pixels": 0
+    }
+  ]
+}

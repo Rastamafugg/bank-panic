@@ -1,0 +1,2688 @@
+{
+  "schema": "bankp-mechanics-reference-v1",
+  "status": "Evidence-backed mechanics decode; visual naming and some spawn/penalty edge cases remain explicitly unverified.",
+  "provenance": {
+    "driver": "bankp",
+    "title": "Bank Panic",
+    "mame": "0.220",
+    "frame_rate_hz": 61.034091,
+    "main_program_data_sha256": "6db5206ee798bb787727076043a5f5af81ff6bc0ece115d38190a194304685b0",
+    "source": "https://github.com/mamedev/mame/blob/mame0220/src/mame/drivers/bankp.cpp",
+    "runs": {
+      "attract": {
+        "frames": 19000,
+        "trace_sha256": "85e1a14192d5b146b836ce1b3a47c430a6a0e0f7a0a48ecd265cc49421edc421",
+        "port_write_counts": {
+          "0x00": 24688,
+          "0x01": 4822,
+          "0x02": 12406,
+          "0x05": 3586,
+          "0x07": 38432
+        },
+        "events_sha256": "c38efbfa788082e64dfb614c4b8c7f5c425c4d206c2e0d04d825873d2d2318c6",
+        "method": "Fresh reset; no player input or RAM writes; Demo Sounds on."
+      },
+      "clear": {
+        "frames": 6000,
+        "trace_sha256": "699c1b6efabfe53b417e4f167eccbb05acc5f65f0a3d90d6327c440a31aa7a85",
+        "port_write_counts": {
+          "0x00": 8264,
+          "0x01": 802,
+          "0x02": 1333,
+          "0x05": 468,
+          "0x07": 12156
+        },
+        "events_sha256": "a456beb54d110e4c60d0260bd1a96ceb3b4bd76c45afba1a45686d3dfafcbe35",
+        "method": "Coin/start; frame1800 deposit counters and scheduler task0 injected; see probe."
+      },
+      "credit": {
+        "frames": 1600,
+        "trace_sha256": "945ce64572854a5fa4ae10b0c227e78f7f120297e44a315ca4dfc322a7a92883",
+        "port_write_counts": {
+          "0x00": 154,
+          "0x01": 28,
+          "0x02": 28,
+          "0x05": 21,
+          "0x07": 2906
+        },
+        "events_sha256": "4744392a9f1f2e294b560df75743598ad0d3c6cd1f8e038aabe8b88cdc6c6843",
+        "method": "Coin frames180-182; no Start1."
+      },
+      "extra": {
+        "frames": 4500,
+        "trace_sha256": "0957d9070f1812b62332fc27a7583fbf2dc5ff85cce0940b3122af67ae357a94",
+        "port_write_counts": {
+          "0x00": 6040,
+          "0x01": 1524,
+          "0x02": 920,
+          "0x05": 357,
+          "0x07": 9045
+        },
+        "events_sha256": "152c5bd95f47925e3622f57c10a3b2d4c94679088eda1f55c70dea6494e0d5e3",
+        "method": "Coin/start; frame1800 EXTRA count and scheduler task0 injected; see probe."
+      },
+      "idle": {
+        "frames": 14000,
+        "trace_sha256": "35a69fffdcf13b75465669d362e70b07ffe95cea09e6f967884c98fd0350af1d",
+        "port_write_counts": {
+          "0x00": 16532,
+          "0x01": 1353,
+          "0x02": 4852,
+          "0x05": 754,
+          "0x07": 28183
+        },
+        "events_sha256": "ee7197c2d8affafe8e26864e04b8761cba5c66403b5f3d85b4b2fb3a7aeae056",
+        "method": "Coin frames180-182; Start1 frames210-214; no subsequent controls."
+      },
+      "level6": {
+        "frames": 18000,
+        "trace_sha256": "1ba6f6e126e57718b250794240ae6b17fdb6647351c00947d6c3ccd492536db1",
+        "port_write_counts": {
+          "0x00": 20858,
+          "0x01": 3176,
+          "0x02": 7839,
+          "0x05": 2205,
+          "0x07": 36431
+        },
+        "events_sha256": "b14eb1c19af7c09db42086a179cae0221347316b40b51b651286fae673665945",
+        "method": "Coin/start as idle; shoot-right frames300-302 naturally selects level6."
+      },
+      "play": {
+        "frames": 14000,
+        "trace_sha256": "2c7c64bad9efc7d07fe9aaffca41c12dffe0e973c5fe6a22d72ac914720e8011",
+        "port_write_counts": {
+          "0x00": 21023,
+          "0x01": 25205,
+          "0x02": 56,
+          "0x05": 12050,
+          "0x07": 28045
+        },
+        "events_sha256": "86879f7176a56e90b944e8770f276ba1c51380391b7860db5f66756be9cf9a81",
+        "method": "Coin/start; alternating movement each600 frames, brief firing pulses every30 frames."
+      },
+      "rare": {
+        "frames": 18000,
+        "trace_sha256": "7e7e68a9a8ea7ec6bccbdd23f61be7791b9e426b920d25c00f7bd665a6f472bb",
+        "port_write_counts": {
+          "0x00": 626,
+          "0x01": 186,
+          "0x02": 42,
+          "0x05": 3322,
+          "0x07": 36192
+        },
+        "events_sha256": "4db5809e0894d8c9739627cdc6797c44dacdb0e1acb06e85a708c9e779b7d040",
+        "method": "Diagnostic difficulty/task injection at1200 did not sustain intended round16; excluded from screen inventory and mechanics claims."
+      },
+      "silent": {
+        "frames": 4000,
+        "trace_sha256": "b1eb3a89155985f884a6822ad2ec6a2f7d7e5ab7fcb3fedb5ab6e8a3f6cf891e",
+        "port_write_counts": {
+          "0x00": 14,
+          "0x01": 14,
+          "0x02": 14,
+          "0x05": 651,
+          "0x07": 7938
+        },
+        "events_sha256": "c520e67837288bfa31b1a4f543032f80f74db628b431792c05b9a0dfa8481cce",
+        "method": "Fresh reset; no player input or RAM writes; Demo Sounds DIP user_value=0."
+      }
+    },
+    "disassembly": "build/bankp-re/maincpu.asm",
+    "ROM_note": "315-5073.pal16l4 is NO_DUMP in MAME; code/data share ROM, so linear disassembly includes data interpreted as instructions."
+  },
+  "ram_map": [
+    {
+      "address": "0xE000",
+      "bytes": 1,
+      "role": "Current cooperative scheduler task index",
+      "evidence": "$00B8-$00E6",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE001",
+      "bytes": 1,
+      "role": "Flags: bit7 credited game; bit6 two players; bit5 current player/cocktail; bit4 sound enable; bit1 scrolling active",
+      "evidence": "$037A-$038A,$03CC,$0722,$9446,$DDF3",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE002",
+      "bytes": 1,
+      "role": "Subsystem enable flags; bit4 round completion pending",
+      "evidence": "$17B8,$93F7-$9422",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE003",
+      "bytes": 1,
+      "role": "Output port 07 shadow",
+      "evidence": "$01BF-$01C2",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE004",
+      "bytes": 2,
+      "role": "NMI saved stack pointer",
+      "evidence": "$0066,$0098",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE006",
+      "bytes": 1,
+      "role": "Normalized movement/fire input",
+      "evidence": "$9442-$9480,$DF02",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE007",
+      "bytes": 1,
+      "role": "DIP switch shadow",
+      "evidence": "$0233-$0235,$0375",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE00A",
+      "bytes": 7,
+      "role": "Player 1 score, seven decimal digits, most significant first",
+      "evidence": "$039E,$0C8F-$0CC3,$BD67",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE011",
+      "bytes": 7,
+      "role": "Player 2 score digits",
+      "evidence": "$03A4,$0C9F",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE018",
+      "bytes": 7,
+      "role": "High-score decimal digits",
+      "evidence": "$0CD6-$0CF6",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE027",
+      "bytes": 1,
+      "role": "Credits, capped at 99",
+      "evidence": "$94F2-$951E",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE028",
+      "bytes": 2,
+      "role": "Random-state accumulator; Z80 R register mixed into low byte",
+      "evidence": "$9437-$943F",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE02D",
+      "bytes": 1,
+      "role": "Subsystem flags; bit2 enables scripted demo input substitution",
+      "evidence": "$9481-$948F,$99BE-$99C5",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE036",
+      "bytes": 3,
+      "role": "Three visible logical door indices",
+      "evidence": "$95F0-$95FF,$9602",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE039",
+      "bytes": 3,
+      "role": "Three visible door activity state bytes",
+      "evidence": "$99E1-$99E9,$84FB",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE040",
+      "bytes": 1,
+      "role": "Subtile scroll progress, increments by 2 to 8",
+      "evidence": "$95BA-$95C8",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE041",
+      "bytes": 1,
+      "role": "Scroll tile counter, wraps at 9",
+      "evidence": "$95CB-$95D7",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE043",
+      "bytes": 1,
+      "role": "Door index modulo 12",
+      "evidence": "$9602-$960B",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE047",
+      "bytes": 1,
+      "role": "Scroll latch shadow",
+      "evidence": "$95B0-$95B8",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE098",
+      "bytes": 2,
+      "role": "Demo input/duration pair pointer",
+      "evidence": "$99B1-$99BA,$DEEC-$DEF7",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE09A",
+      "bytes": 1,
+      "role": "Remaining refreshes in demo pair",
+      "evidence": "$DEF7-$DF02",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0A0",
+      "bytes": 1,
+      "role": "Current player lives",
+      "evidence": "$03DF-$03EE,$06B6-$06BD",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0A1",
+      "bytes": 1,
+      "role": "Difficulty/table level; initially 1 easy or 3 hard; progression wraps after 16",
+      "evidence": "$03D3-$03DC,$05B3-$05C1",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0A4",
+      "bytes": 1,
+      "role": "Lives lost since current round start, also demo-script selector",
+      "evidence": "$06A8-$06AC,$99B4",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0A5",
+      "bytes": 1,
+      "role": "EXTRA TIME bar units; starts at 56",
+      "evidence": "$05DB-$05DD,$0DAE-$0DBC",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0A6",
+      "bytes": 1,
+      "role": "EXTRA TIME divider, reload 128 refreshes",
+      "evidence": "$05E0-$05E2,$0DA3-$0DB5",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0A7",
+      "bytes": 1,
+      "role": "Next bonus-life threshold index",
+      "evidence": "$0D0A-$0D2B",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0A8",
+      "bytes": 1,
+      "role": "Elapsed-time divider, reload 61 after initial 60",
+      "evidence": "$0403,$94A8-$94BD",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0A9",
+      "bytes": 2,
+      "role": "Elapsed play-time counter used in BEST SCORE TIME column",
+      "evidence": "$94B9,$BDD6",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0AB",
+      "bytes": 1,
+      "role": "Collected EXTRA letter count, 0 through 5",
+      "evidence": "$5822-$5838,$C23D-$C26D",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0AC",
+      "bytes": 1,
+      "role": "Displayed round, selected 1/3/6 then incremented",
+      "evidence": "$C815-$C828,$05C4-$05D4",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0AD",
+      "bytes": 1,
+      "role": "Difficulty progression wrap counter",
+      "evidence": "$05A2-$05C1",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0B0",
+      "bytes": 1,
+      "role": "Door count, 12",
+      "evidence": "$1009-$100B",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0CC",
+      "bytes": 1,
+      "role": "Count of doors with at least one deposit",
+      "evidence": "$04D3,$5604-$5619",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0CD",
+      "bytes": 1,
+      "role": "Deposit total; increments even on repeat deposits",
+      "evidence": "$55F9-$55FD",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0CE",
+      "bytes": 12,
+      "role": "Per-door deposit counts",
+      "evidence": "$04BA-$04E5,$55DA-$55E1",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE0DA",
+      "bytes": 48,
+      "role": "Twelve 4-byte door event-script pointer records",
+      "evidence": "$1039-$1067",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE170",
+      "bytes": 208,
+      "role": "Other player state swapped with current E0A0-E16F",
+      "evidence": "$0730-$074F",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE240",
+      "bytes": 153,
+      "role": "Three chip contexts, each three 17-byte tone voice states",
+      "evidence": "$DAC3,$DB6B-$DB94",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE2E0",
+      "bytes": 288,
+      "role": "Twelve 24-byte door/visitor state records; reused as scratch on other screens",
+      "evidence": "$0497-$04AB",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE460",
+      "bytes": 96,
+      "role": "Three visible visitor/animation records, 32 bytes each; left/center/right slots",
+      "evidence": "$84F9-$8595,$19B6",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE590",
+      "bytes": 160,
+      "role": "Ten BEST SCORE records, 16 bytes each",
+      "evidence": "$BD67-$BDCC,$BFD3",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE7B0",
+      "bytes": 24,
+      "role": "Six 4-byte task parameter blocks",
+      "evidence": "$018C-$01A2",
+      "status": "confirmed"
+    },
+    {
+      "address": "0xE7D0",
+      "bytes": 48,
+      "role": "Six 8-byte cooperative task descriptors",
+      "evidence": "$007B-$0094,$01D3-$01E5",
+      "status": "confirmed"
+    }
+  ],
+  "hardware": {
+    "cpu": "Z80 at 15468480/6 Hz",
+    "work_ram": [
+      "0xE000",
+      "0xEFFF"
+    ],
+    "video_planes": {
+      "videoram": "F000-F3FF",
+      "colorram": "F400-F7FF",
+      "videoram2": "F800-FBFF",
+      "colorram2": "FC00-FFFF"
+    },
+    "ports": {
+      "00-02": "SN76489 writes / input reads",
+      "04": "DIP read",
+      "05": "horizontal scroll",
+      "07": "priority bits0-1, NMI bit4, flip bit5"
+    }
+  },
+  "controls": {
+    "movement": {
+      "right": "IN0 0x02",
+      "left": "IN0 0x08"
+    },
+    "shoot": {
+      "left": "IN0 0x10",
+      "center": "IN0 0x80",
+      "right": "IN2 0x01"
+    },
+    "credit": "IN0 0x20",
+    "start1": "IN1 0x20",
+    "source": "MAME input map and $9458-$9480 normalization"
+  },
+  "hallway": {
+    "doors": 12,
+    "visible_doors": 3,
+    "topology": "circular modulo 12",
+    "scroll_step_pixels": 2,
+    "nominal_active_scroll_pixels_per_second": 122.068182,
+    "door_spacing_pixels": 72,
+    "derivation": "$95B0-$95D7 advances 2 pixels/refresh; four steps per tile, nine tiles per door; $9602 wraps index at 12.",
+    "limit": "Speed applies while scroll routine is active; pauses and reversal logic are not fully decoded."
+  },
+  "rounds": {
+    "initial_choices": [
+      1,
+      3,
+      6
+    ],
+    "selection": "Shoot left/center/right during 5-second countdown selects round 1/3/6 ($C807-$C828).",
+    "selection_bonus_display": [
+      0,
+      20000,
+      60000
+    ],
+    "deposit_completion": "Each previously empty door increments E0CC; compare against 12 at $560C, then call $17B8.",
+    "repeat_deposits": "E0CD increments for every qualifying deposit; E0CC increments only for first deposit at that door.",
+    "extra_time": "56 units, one unit per 128 refreshes; below 14 starts warning branch; zero dispatches $0652.",
+    "extra_time_initial_seconds": 117.44256173160669,
+    "EXTRA": "E0AB increments for a qualifying visitor outcome at $5822; count 5 sets E02D bit0 and plays completion sequence. $0535 adds one life, clears E0AB and advances round; native animation counts 20000 points.",
+    "difficulty": "E0A1 starts 1 easy, 3 hard for credited game; increases after clears; table selector helper $113A clamps level-1 to B.",
+    "progression": "E0AC increments after round clear; E0A4 resets; difficulty level wraps after 16 ($057E-$05E2)."
+  },
+  "scoring": {
+    "format": "Seven unpacked decimal digits, most significant first; arithmetic $0C0E-$0C37.",
+    "extra_life_thresholds": [
+      {
+        "DIP_bit4": "default",
+        "thresholds": [
+          {
+            "data_start": "0x0FB5",
+            "decimal_digits": [
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 70000
+          },
+          {
+            "data_start": "0x0FC3",
+            "decimal_digits": [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 200000
+          },
+          {
+            "data_start": "0x0FD1",
+            "decimal_digits": [
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 500000
+          },
+          {
+            "data_start": "0x0FDF",
+            "decimal_digits": [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 900000
+          },
+          {
+            "data_start": "0x0FF4",
+            "decimal_digits": [
+              1,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 1500000
+          },
+          {
+            "data_start": "0x0FFB",
+            "decimal_digits": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 2000000
+          }
+        ]
+      },
+      {
+        "DIP_bit4": "alternate",
+        "thresholds": [
+          {
+            "data_start": "0x0FBC",
+            "decimal_digits": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 100000
+          },
+          {
+            "data_start": "0x0FCA",
+            "decimal_digits": [
+              0,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 400000
+          },
+          {
+            "data_start": "0x0FD8",
+            "decimal_digits": [
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 800000
+          },
+          {
+            "data_start": "0x0FED",
+            "decimal_digits": [
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 1200000
+          },
+          {
+            "data_start": "0x0FFB",
+            "decimal_digits": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 2000000
+          },
+          {
+            "data_start": "0x1002",
+            "decimal_digits": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "points": 3000000
+          }
+        ]
+      }
+    ],
+    "threshold_evidence": "$0CF9-$0D38; DIP mask 0x10 selects pointer table.",
+    "observed_screen_points": {
+      "customer_deposit": 200,
+      "hat_bonus": 400
+    },
+    "observation_limit": "These values describe selected screenshots, not all visitor variants.",
+    "rom_score_constants": [
+      {
+        "least_significant_digit_address": "0x0F1A",
+        "points": 50
+      },
+      {
+        "least_significant_digit_address": "0x0F21",
+        "points": 100
+      },
+      {
+        "least_significant_digit_address": "0x0F28",
+        "points": 150
+      },
+      {
+        "least_significant_digit_address": "0x0F2F",
+        "points": 200
+      },
+      {
+        "least_significant_digit_address": "0x0F36",
+        "points": 300
+      },
+      {
+        "least_significant_digit_address": "0x0F3D",
+        "points": 400
+      },
+      {
+        "least_significant_digit_address": "0x0F44",
+        "points": 500
+      },
+      {
+        "least_significant_digit_address": "0x0F4B",
+        "points": 600
+      },
+      {
+        "least_significant_digit_address": "0x0F52",
+        "points": 700
+      },
+      {
+        "least_significant_digit_address": "0x0F59",
+        "points": 800
+      },
+      {
+        "least_significant_digit_address": "0x0F60",
+        "points": 900
+      },
+      {
+        "least_significant_digit_address": "0x0F67",
+        "points": 1000
+      },
+      {
+        "least_significant_digit_address": "0x0F6E",
+        "points": 2000
+      },
+      {
+        "least_significant_digit_address": "0x0F75",
+        "points": 3000
+      },
+      {
+        "least_significant_digit_address": "0x0F7C",
+        "points": 4000
+      },
+      {
+        "least_significant_digit_address": "0x0F83",
+        "points": 5000
+      },
+      {
+        "least_significant_digit_address": "0x0F8A",
+        "points": 6000
+      },
+      {
+        "least_significant_digit_address": "0x0F91",
+        "points": 7000
+      },
+      {
+        "least_significant_digit_address": "0x0F98",
+        "points": 8000
+      },
+      {
+        "least_significant_digit_address": "0x0F9F",
+        "points": 9000
+      },
+      {
+        "least_significant_digit_address": "0x0FA6",
+        "points": 10000
+      }
+    ],
+    "deposit_table": {
+      "evidence": "376D-37B3,3765",
+      "previous_deposits_0_1_2_3plus": [
+        200,
+        400,
+        600,
+        1000
+      ],
+      "forced_1000": "family1 or family0 subtype3",
+      "repeat_note": "Previous per-door count selects points, not round number."
+    },
+    "robber_shot_table": {
+      "evidence": "5750-580E",
+      "not_timed": 100,
+      "elapsed_hundredths_bands": [
+        {
+          "min": 1,
+          "max": 9,
+          "points": 1000
+        },
+        {
+          "min": 10,
+          "max": 14,
+          "points": 800
+        },
+        {
+          "min": 15,
+          "max": 19,
+          "points": 700
+        },
+        {
+          "min": 20,
+          "max": 24,
+          "points": 600
+        },
+        {
+          "min": 25,
+          "max": 29,
+          "points": 300
+        },
+        {
+          "min": 30,
+          "max": 34,
+          "points": 200
+        },
+        {
+          "min": 35,
+          "max": 255,
+          "points": 100
+        }
+      ],
+      "zero_elapsed": {
+        "variant0": 2000,
+        "variant1": 5000,
+        "variant2": 3000,
+        "special_two_hit_with_bit4": 5000
+      },
+      "two_hit_first_shot": "5514 awards via5750, then changes graphics and clears fair-draw flag; final shot can use non-timed100."
+    },
+    "special_visitor_outcome": {
+      "evidence": "52D3-52DF",
+      "condition": "+02 bit5 set and visual variant differs from special expected variant",
+      "points_with_bit3": 400,
+      "points_without_bit3": 200
+    }
+  },
+  "high_scores": {
+    "rows": 10,
+    "record_base": "0xE590",
+    "record_stride": 16,
+    "fields": {
+      "0-6": "seven score digits",
+      "7-9": "three initials tile codes",
+      "10-11": "elapsed time counter",
+      "12-13": "round value"
+    },
+    "unresolved_record_fields": [
+      "14",
+      "15"
+    ],
+    "qualification": "Compare score against ten entries at $BD67-$BD90; shift lower entries by 16 bytes and insert.",
+    "entry": "Left/right cycles character; any shoot button confirms; three characters; countdown starts at 30.",
+    "character_codes": "A-Z 0x41-0x5A plus 0x3D and 0x3F; wrap code $C12A-$C14F.",
+    "timing": "Countdown decrements every 60 refreshes ($C03C,$C076), approximately 29.49 real seconds for 30 ticks.",
+    "repeat_delay_refreshes": {
+      "first": 32,
+      "held": 8
+    },
+    "evidence": "$C02D-$C1EC; natural idle capture 9390"
+  },
+  "round_clear_injection": {
+    "run": "clear",
+    "frame": 1800,
+    "native_entry": "0x0553",
+    "method": "Set deposit counters and schedule task0 as type4 with entry0553 via E7D0-E7D4; see probe script.",
+    "result": "Native door celebration, DOLLARS 600PTS, bonus count and GAME START round02 observed."
+  },
+  "unresolved": [
+    "Exact green/red/blue and community variant names mapped to every behavioral subtype and palette.",
+    "Frame-accurate impact/input windows, all special vulnerability stages and unfair exemptions under live play.",
+    "All spawn threshold tables and complete special visitor schedule grammar.",
+    "Every distinct transition frame and visual variant; the existing screen manifest remains representative."
+  ],
+  "visitor_taxonomy": {
+    "encoding": "No single flat visitor ID. Visible records at E460/E480/E4A0: +03 family, +0D behavior subtype, +12 visual variant (0..2), +01/+02 flags.",
+    "dispatch": {
+      "address": "1790-179C",
+      "family_0": "customer, entry 33F3",
+      "family_1": "hat-stack visitor, entry 7608",
+      "family_2": "robber, entry 4F38"
+    },
+    "customers": {
+      "subtypes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ordinary_sequence_tables": [
+        "1731",
+        "1759"
+      ],
+      "special_type3": "multi-deposit animation at 366D; receives forced 1000-point deposit scoring",
+      "visual_variants": [
+        0,
+        1,
+        2
+      ],
+      "deposit_units": "376D: normally 1; family0 subtype1 without +02 bit0 deposits 2.",
+      "flags": "+02 bit0 alternate visitor/timing/graphics tables; bit1 special scheduled visitor; bit2 deposit-enabled."
+    },
+    "robbers": [
+      {
+        "id": 0,
+        "timer_table": "0x5965",
+        "draw_start_stage": 2,
+        "terminal_animation_stage": 4,
+        "timers_by_difficulty": [
+          {
+            "difficulty": 1,
+            "address": "0x5985",
+            "preterminal_stage_delay_bytes": [
+              48,
+              12,
+              12,
+              12
+            ]
+          },
+          {
+            "difficulty": 2,
+            "address": "0x5989",
+            "preterminal_stage_delay_bytes": [
+              32,
+              10,
+              11,
+              10
+            ]
+          },
+          {
+            "difficulty": 3,
+            "address": "0x598D",
+            "preterminal_stage_delay_bytes": [
+              32,
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "difficulty": 4,
+            "address": "0x5991",
+            "preterminal_stage_delay_bytes": [
+              32,
+              9,
+              9,
+              9
+            ]
+          },
+          {
+            "difficulty": 5,
+            "address": "0x5995",
+            "preterminal_stage_delay_bytes": [
+              32,
+              8,
+              8,
+              8
+            ]
+          },
+          {
+            "difficulty": 6,
+            "address": "0x5999",
+            "preterminal_stage_delay_bytes": [
+              32,
+              7,
+              8,
+              7
+            ]
+          },
+          {
+            "difficulty": 7,
+            "address": "0x599D",
+            "preterminal_stage_delay_bytes": [
+              32,
+              7,
+              7,
+              7
+            ]
+          },
+          {
+            "difficulty": 8,
+            "address": "0x59A1",
+            "preterminal_stage_delay_bytes": [
+              32,
+              6,
+              7,
+              6
+            ]
+          },
+          {
+            "difficulty": 9,
+            "address": "0x59A5",
+            "preterminal_stage_delay_bytes": [
+              32,
+              6,
+              6,
+              6
+            ]
+          },
+          {
+            "difficulty": 10,
+            "address": "0x59A9",
+            "preterminal_stage_delay_bytes": [
+              32,
+              5,
+              6,
+              5
+            ]
+          },
+          {
+            "difficulty": 11,
+            "address": "0x59AD",
+            "preterminal_stage_delay_bytes": [
+              32,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "difficulty": 12,
+            "address": "0x59B1",
+            "preterminal_stage_delay_bytes": [
+              28,
+              4,
+              5,
+              4
+            ]
+          },
+          {
+            "difficulty": 13,
+            "address": "0x59B5",
+            "preterminal_stage_delay_bytes": [
+              28,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 14,
+            "address": "0x59B9",
+            "preterminal_stage_delay_bytes": [
+              28,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 15,
+            "address": "0x59BD",
+            "preterminal_stage_delay_bytes": [
+              26,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 16,
+            "address": "0x59C1",
+            "preterminal_stage_delay_bytes": [
+              26,
+              4,
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "timer_table": "0x59C5",
+        "draw_start_stage": 3,
+        "terminal_animation_stage": 5,
+        "timers_by_difficulty": [
+          {
+            "difficulty": 1,
+            "address": "0x59E5",
+            "preterminal_stage_delay_bytes": [
+              48,
+              12,
+              41,
+              12,
+              12
+            ]
+          },
+          {
+            "difficulty": 2,
+            "address": "0x59EA",
+            "preterminal_stage_delay_bytes": [
+              48,
+              12,
+              28,
+              11,
+              10
+            ]
+          },
+          {
+            "difficulty": 3,
+            "address": "0x59EF",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              28,
+              10,
+              10
+            ]
+          },
+          {
+            "difficulty": 4,
+            "address": "0x59F4",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              24,
+              9,
+              9
+            ]
+          },
+          {
+            "difficulty": 5,
+            "address": "0x59F9",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              16,
+              8,
+              8
+            ]
+          },
+          {
+            "difficulty": 6,
+            "address": "0x59FE",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              12,
+              8,
+              7
+            ]
+          },
+          {
+            "difficulty": 7,
+            "address": "0x5A03",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              12,
+              7,
+              7
+            ]
+          },
+          {
+            "difficulty": 8,
+            "address": "0x5A08",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              12,
+              7,
+              6
+            ]
+          },
+          {
+            "difficulty": 9,
+            "address": "0x5A0D",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              12,
+              6,
+              6
+            ]
+          },
+          {
+            "difficulty": 10,
+            "address": "0x5A12",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              6,
+              5
+            ]
+          },
+          {
+            "difficulty": 11,
+            "address": "0x5A17",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              5,
+              5
+            ]
+          },
+          {
+            "difficulty": 12,
+            "address": "0x5A1C",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              5,
+              4
+            ]
+          },
+          {
+            "difficulty": 13,
+            "address": "0x5A21",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 14,
+            "address": "0x5A26",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 15,
+            "address": "0x5A2B",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 16,
+            "address": "0x5A30",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "timer_table": "0x59C5",
+        "draw_start_stage": 3,
+        "terminal_animation_stage": 5,
+        "timers_by_difficulty": [
+          {
+            "difficulty": 1,
+            "address": "0x59E5",
+            "preterminal_stage_delay_bytes": [
+              48,
+              12,
+              41,
+              12,
+              12
+            ]
+          },
+          {
+            "difficulty": 2,
+            "address": "0x59EA",
+            "preterminal_stage_delay_bytes": [
+              48,
+              12,
+              28,
+              11,
+              10
+            ]
+          },
+          {
+            "difficulty": 3,
+            "address": "0x59EF",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              28,
+              10,
+              10
+            ]
+          },
+          {
+            "difficulty": 4,
+            "address": "0x59F4",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              24,
+              9,
+              9
+            ]
+          },
+          {
+            "difficulty": 5,
+            "address": "0x59F9",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              16,
+              8,
+              8
+            ]
+          },
+          {
+            "difficulty": 6,
+            "address": "0x59FE",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              12,
+              8,
+              7
+            ]
+          },
+          {
+            "difficulty": 7,
+            "address": "0x5A03",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              12,
+              7,
+              7
+            ]
+          },
+          {
+            "difficulty": 8,
+            "address": "0x5A08",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              12,
+              7,
+              6
+            ]
+          },
+          {
+            "difficulty": 9,
+            "address": "0x5A0D",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              12,
+              6,
+              6
+            ]
+          },
+          {
+            "difficulty": 10,
+            "address": "0x5A12",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              6,
+              5
+            ]
+          },
+          {
+            "difficulty": 11,
+            "address": "0x5A17",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              5,
+              5
+            ]
+          },
+          {
+            "difficulty": 12,
+            "address": "0x5A1C",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              5,
+              4
+            ]
+          },
+          {
+            "difficulty": 13,
+            "address": "0x5A21",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 14,
+            "address": "0x5A26",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 15,
+            "address": "0x5A2B",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 16,
+            "address": "0x5A30",
+            "preterminal_stage_delay_bytes": [
+              32,
+              12,
+              10,
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "timer_table": "0x5A35",
+        "draw_start_stage": 3,
+        "terminal_animation_stage": 5,
+        "timers_by_difficulty": [
+          {
+            "difficulty": 1,
+            "address": "0x5A55",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              41,
+              12,
+              12
+            ]
+          },
+          {
+            "difficulty": 2,
+            "address": "0x5A5A",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              28,
+              11,
+              10
+            ]
+          },
+          {
+            "difficulty": 3,
+            "address": "0x5A5F",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              28,
+              10,
+              10
+            ]
+          },
+          {
+            "difficulty": 4,
+            "address": "0x5A64",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              24,
+              9,
+              9
+            ]
+          },
+          {
+            "difficulty": 5,
+            "address": "0x5A69",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              16,
+              8,
+              8
+            ]
+          },
+          {
+            "difficulty": 6,
+            "address": "0x5A6E",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              12,
+              8,
+              7
+            ]
+          },
+          {
+            "difficulty": 7,
+            "address": "0x5A73",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              12,
+              7,
+              7
+            ]
+          },
+          {
+            "difficulty": 8,
+            "address": "0x5A78",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              12,
+              7,
+              6
+            ]
+          },
+          {
+            "difficulty": 9,
+            "address": "0x5A7D",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              12,
+              6,
+              6
+            ]
+          },
+          {
+            "difficulty": 10,
+            "address": "0x5A82",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              10,
+              6,
+              5
+            ]
+          },
+          {
+            "difficulty": 11,
+            "address": "0x5A87",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              10,
+              5,
+              5
+            ]
+          },
+          {
+            "difficulty": 12,
+            "address": "0x5A8C",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              10,
+              5,
+              4
+            ]
+          },
+          {
+            "difficulty": 13,
+            "address": "0x5A91",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 14,
+            "address": "0x5A96",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 15,
+            "address": "0x5A9B",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              10,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 16,
+            "address": "0x5AA0",
+            "preterminal_stage_delay_bytes": [
+              0,
+              48,
+              10,
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "timer_table": "0x6CBC",
+        "draw_start_stage": 1,
+        "terminal_animation_stage": 3,
+        "timers_by_difficulty": [
+          {
+            "difficulty": 1,
+            "address": "0x6CDC",
+            "preterminal_stage_delay_bytes": [
+              48,
+              12,
+              12
+            ]
+          },
+          {
+            "difficulty": 2,
+            "address": "0x6CDF",
+            "preterminal_stage_delay_bytes": [
+              32,
+              11,
+              10
+            ]
+          },
+          {
+            "difficulty": 3,
+            "address": "0x6CE2",
+            "preterminal_stage_delay_bytes": [
+              32,
+              10,
+              10
+            ]
+          },
+          {
+            "difficulty": 4,
+            "address": "0x6CE5",
+            "preterminal_stage_delay_bytes": [
+              24,
+              9,
+              9
+            ]
+          },
+          {
+            "difficulty": 5,
+            "address": "0x6CE8",
+            "preterminal_stage_delay_bytes": [
+              24,
+              8,
+              8
+            ]
+          },
+          {
+            "difficulty": 6,
+            "address": "0x6CEB",
+            "preterminal_stage_delay_bytes": [
+              24,
+              8,
+              7
+            ]
+          },
+          {
+            "difficulty": 7,
+            "address": "0x6CEE",
+            "preterminal_stage_delay_bytes": [
+              24,
+              7,
+              7
+            ]
+          },
+          {
+            "difficulty": 8,
+            "address": "0x6CF1",
+            "preterminal_stage_delay_bytes": [
+              24,
+              7,
+              6
+            ]
+          },
+          {
+            "difficulty": 9,
+            "address": "0x6CF4",
+            "preterminal_stage_delay_bytes": [
+              16,
+              6,
+              6
+            ]
+          },
+          {
+            "difficulty": 10,
+            "address": "0x6CF7",
+            "preterminal_stage_delay_bytes": [
+              16,
+              6,
+              5
+            ]
+          },
+          {
+            "difficulty": 11,
+            "address": "0x6CFA",
+            "preterminal_stage_delay_bytes": [
+              16,
+              5,
+              5
+            ]
+          },
+          {
+            "difficulty": 12,
+            "address": "0x6CFD",
+            "preterminal_stage_delay_bytes": [
+              16,
+              5,
+              4
+            ]
+          },
+          {
+            "difficulty": 13,
+            "address": "0x6D00",
+            "preterminal_stage_delay_bytes": [
+              16,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 14,
+            "address": "0x6D03",
+            "preterminal_stage_delay_bytes": [
+              16,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 15,
+            "address": "0x6D06",
+            "preterminal_stage_delay_bytes": [
+              16,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 16,
+            "address": "0x6D09",
+            "preterminal_stage_delay_bytes": [
+              16,
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "timer_table": "0x5AA5",
+        "draw_start_stage": 2,
+        "terminal_animation_stage": 4,
+        "timers_by_difficulty": [
+          {
+            "difficulty": 1,
+            "address": "0x5AC5",
+            "preterminal_stage_delay_bytes": [
+              48,
+              12,
+              12,
+              12
+            ]
+          },
+          {
+            "difficulty": 2,
+            "address": "0x5AC9",
+            "preterminal_stage_delay_bytes": [
+              16,
+              10,
+              11,
+              10
+            ]
+          },
+          {
+            "difficulty": 3,
+            "address": "0x5ACD",
+            "preterminal_stage_delay_bytes": [
+              16,
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "difficulty": 4,
+            "address": "0x5AD1",
+            "preterminal_stage_delay_bytes": [
+              12,
+              9,
+              9,
+              9
+            ]
+          },
+          {
+            "difficulty": 5,
+            "address": "0x5AD5",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              8,
+              8
+            ]
+          },
+          {
+            "difficulty": 6,
+            "address": "0x5AD9",
+            "preterminal_stage_delay_bytes": [
+              12,
+              7,
+              8,
+              7
+            ]
+          },
+          {
+            "difficulty": 7,
+            "address": "0x5ADD",
+            "preterminal_stage_delay_bytes": [
+              12,
+              7,
+              7,
+              7
+            ]
+          },
+          {
+            "difficulty": 8,
+            "address": "0x5AE1",
+            "preterminal_stage_delay_bytes": [
+              12,
+              6,
+              7,
+              6
+            ]
+          },
+          {
+            "difficulty": 9,
+            "address": "0x5AE5",
+            "preterminal_stage_delay_bytes": [
+              12,
+              6,
+              6,
+              6
+            ]
+          },
+          {
+            "difficulty": 10,
+            "address": "0x5AE9",
+            "preterminal_stage_delay_bytes": [
+              12,
+              5,
+              6,
+              5
+            ]
+          },
+          {
+            "difficulty": 11,
+            "address": "0x5AED",
+            "preterminal_stage_delay_bytes": [
+              12,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "difficulty": 12,
+            "address": "0x5AF1",
+            "preterminal_stage_delay_bytes": [
+              12,
+              4,
+              5,
+              4
+            ]
+          },
+          {
+            "difficulty": 13,
+            "address": "0x5AF5",
+            "preterminal_stage_delay_bytes": [
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 14,
+            "address": "0x5AF9",
+            "preterminal_stage_delay_bytes": [
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 15,
+            "address": "0x5AFD",
+            "preterminal_stage_delay_bytes": [
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 16,
+            "address": "0x5B01",
+            "preterminal_stage_delay_bytes": [
+              12,
+              4,
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "timer_table": "0x5B05",
+        "draw_start_stage": 4,
+        "terminal_animation_stage": 6,
+        "timers_by_difficulty": [
+          {
+            "difficulty": 1,
+            "address": "0x5B25",
+            "preterminal_stage_delay_bytes": [
+              32,
+              8,
+              48,
+              12,
+              12,
+              12
+            ]
+          },
+          {
+            "difficulty": 2,
+            "address": "0x5B2B",
+            "preterminal_stage_delay_bytes": [
+              16,
+              8,
+              24,
+              10,
+              11,
+              10
+            ]
+          },
+          {
+            "difficulty": 3,
+            "address": "0x5B31",
+            "preterminal_stage_delay_bytes": [
+              16,
+              8,
+              16,
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "difficulty": 4,
+            "address": "0x5B37",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              9,
+              9,
+              9
+            ]
+          },
+          {
+            "difficulty": 5,
+            "address": "0x5B3D",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              8,
+              8,
+              8
+            ]
+          },
+          {
+            "difficulty": 6,
+            "address": "0x5B43",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              7,
+              8,
+              7
+            ]
+          },
+          {
+            "difficulty": 7,
+            "address": "0x5B49",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              7,
+              7,
+              7
+            ]
+          },
+          {
+            "difficulty": 8,
+            "address": "0x5B4F",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              6,
+              7,
+              6
+            ]
+          },
+          {
+            "difficulty": 9,
+            "address": "0x5B55",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              6,
+              6,
+              6
+            ]
+          },
+          {
+            "difficulty": 10,
+            "address": "0x5B5B",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              5,
+              6,
+              5
+            ]
+          },
+          {
+            "difficulty": 11,
+            "address": "0x5B61",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "difficulty": 12,
+            "address": "0x5B67",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              4,
+              5,
+              4
+            ]
+          },
+          {
+            "difficulty": 13,
+            "address": "0x5B6D",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 14,
+            "address": "0x5B73",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 15,
+            "address": "0x5B79",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 16,
+            "address": "0x5B7F",
+            "preterminal_stage_delay_bytes": [
+              12,
+              8,
+              12,
+              4,
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "timer_table": "0x5B85",
+        "draw_start_stage": 6,
+        "terminal_animation_stage": 8,
+        "timers_by_difficulty": [
+          {
+            "difficulty": 1,
+            "address": "0x5BA5",
+            "preterminal_stage_delay_bytes": [
+              32,
+              32,
+              32,
+              8,
+              48,
+              12,
+              12,
+              12
+            ]
+          },
+          {
+            "difficulty": 2,
+            "address": "0x5BAD",
+            "preterminal_stage_delay_bytes": [
+              16,
+              16,
+              12,
+              8,
+              16,
+              10,
+              11,
+              10
+            ]
+          },
+          {
+            "difficulty": 3,
+            "address": "0x5BB5",
+            "preterminal_stage_delay_bytes": [
+              16,
+              16,
+              12,
+              8,
+              16,
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "difficulty": 4,
+            "address": "0x5BBD",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              9,
+              8,
+              12,
+              9,
+              9,
+              9
+            ]
+          },
+          {
+            "difficulty": 5,
+            "address": "0x5BC5",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              8,
+              8,
+              12,
+              8,
+              8,
+              8
+            ]
+          },
+          {
+            "difficulty": 6,
+            "address": "0x5BCD",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              7,
+              8,
+              12,
+              7,
+              8,
+              7
+            ]
+          },
+          {
+            "difficulty": 7,
+            "address": "0x5BD5",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              7,
+              8,
+              12,
+              7,
+              7,
+              7
+            ]
+          },
+          {
+            "difficulty": 8,
+            "address": "0x5BDD",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              6,
+              8,
+              12,
+              6,
+              7,
+              6
+            ]
+          },
+          {
+            "difficulty": 9,
+            "address": "0x5BE5",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              6,
+              8,
+              12,
+              6,
+              6,
+              6
+            ]
+          },
+          {
+            "difficulty": 10,
+            "address": "0x5BED",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              5,
+              8,
+              12,
+              5,
+              6,
+              5
+            ]
+          },
+          {
+            "difficulty": 11,
+            "address": "0x5BF5",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              5,
+              8,
+              12,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "difficulty": 12,
+            "address": "0x5BFD",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              4,
+              8,
+              12,
+              4,
+              5,
+              4
+            ]
+          },
+          {
+            "difficulty": 13,
+            "address": "0x5C05",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              4,
+              8,
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 14,
+            "address": "0x5C0D",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              4,
+              8,
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 15,
+            "address": "0x5C15",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              4,
+              8,
+              12,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "difficulty": 16,
+            "address": "0x5C1D",
+            "preterminal_stage_delay_bytes": [
+              12,
+              12,
+              4,
+              8,
+              12,
+              4,
+              4,
+              4
+            ]
+          }
+        ]
+      }
+    ],
+    "robber_behavior": {
+      "0": "ordinary three-variant robber",
+      "1": "special sign/prop graphics; +02 bit0; stage2 clears the special condition",
+      "2": "alternate special graphics; +02 bits0 and3; shares subtype1 timing table",
+      "3": "special graphics, one initial animation advance; may be nonlethal when +01 bit6 set",
+      "4": "+02 bit1; two-hit sequence: first successful shot changes graphics, clears timed-draw flag, second shot finishes",
+      "5-7": "selected from distinct-deposit threshold pairs through E15A/E15C; +01 bit3, vulnerability selected by per-stage table at 5687"
+    },
+    "hat_stack": {
+      "subtypes": [
+        0,
+        1,
+        2
+      ],
+      "initial_wait_updates": {
+        "0": 16,
+        "1": 64,
+        "2": 64
+      },
+      "subtypes_1_2_hat_count": "3 below difficulty3; 4 at difficulty3-4; 5 at difficulty5+ (77F0)",
+      "shots": "785F sets +02 bit0; 7817 processes one hat per hit and waits eight updates; +11 used for animation delays",
+      "points_per_hat": [
+        100,
+        200,
+        300,
+        400,
+        500
+      ],
+      "between_hat_animation_updates": 32,
+      "cumulative_hat_points": [
+        100,
+        300,
+        600,
+        1000,
+        1500
+      ],
+      "subtype_details": {
+        "0": "Nonshootable hat-boy animation; only decrements initial16-update wait, then departure.",
+        "1": "Shootable stack visitor; timeout while +02 bit1 remains set causes departure; +15 chooses3/4/5 hats.",
+        "2": "Shootable stack variant; completed final animation also calls deposit handler376D."
+      }
+    },
+    "bomb": "Separate global state and E4E0 ten-byte effect record, not a family/subtype in the three visible visitor records.",
+    "extra_holder": "No separate visitor ID established. Letter condition is fair timed robber shot, zero elapsed hundredths, visual variant1.",
+    "visual_label_limit": "Green/red/blue, armored, fast-draw and multi-door are visual/community labels. Do not equate them to a flat ROM ID without graphics verification. Behavior IDs and timing tables above are decoded; exhaustive visual names remain unverified."
+  },
+  "reaction_and_penalties": {
+    "evidence": [
+      "1814-1831",
+      "4F38-51D6",
+      "56FD-5821",
+      "58DB-5954",
+      "387F-38C5",
+      "9B23-9B7C"
+    ],
+    "animation_tick": "1814: if +06 is nonzero, decrement only; otherwise increment stage +07 and reload +06. Each delay byte N holds a stage for N+1 calls. Entry code can make extra calls, so preterminal tables are exact bytes, not an unconditional wall-clock reaction window.",
+    "fair_draw_enable": "At subtype-specific draw_start_stage (526B), 56FD initializes decimal reaction countdown, sets +01 bit4 and +02 bit6, and resets elapsed +15 to zero.",
+    "allowed_draw_time_hundredths_by_difficulty": [
+      41,
+      36,
+      35,
+      32,
+      28,
+      27,
+      25,
+      24,
+      22,
+      20,
+      19,
+      17,
+      16,
+      16,
+      16,
+      16
+    ],
+    "draw_time_difficulty_clamp": "min(difficulty-1,15)",
+    "elapsed_update": "5124-514C adds 16 to the fractional accumulator each update; each subtraction of 10 decrements decimal countdown by one hundredth and increments +15. Thus 1.6 hundredths per update, not one hundredth per frame.",
+    "unfair": "58DB: family2 target must be active (+01 bit2). If +02 bit0 set, enter unfair/life-loss path 5919 unless +01 bit6 is set, which removes target through 5664 instead. Special subtypes clear +02 bit0 at stage2 (5173-51B0). This flag is distinct from the timed-draw flag.",
+    "customer_shot": "387F locates active family0, stops cue0, plays cue7, changes target to victim animation and disables gameplay via 17D4. Native 3614 eventually dispatches life loss at0604.",
+    "miss": "Empty-door player shots still play cue5; no score deduction found in 9B4D-9B7C. Bomb hit is an exception and earns100.",
+    "robber_timeout": "51D6 plays cue6 three times through firing animation then dispatches0632 (life lost). Timed countdown expiry itself does not dispatch life loss; the subtype animation terminal stage does.",
+    "unverified": "Full frame-accurate input-to-impact timing and every special subtype penalty exemption require dedicated probes.",
+    "special_vulnerability_stages": {
+      "evidence": "566A-56A1; 5118,5165",
+      "subtype5": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "subtype6": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "subtype7": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "meaning": "Index by animation stage+07; zero clears +01 bit2 (cannot be hit), nonzero sets it."
+    }
+  },
+  "extra_letters": {
+    "evidence": "580E-5864,C23D-C26D,0535",
+    "order": [
+      "E",
+      "X",
+      "T",
+      "R",
+      "A"
+    ],
+    "condition": "After scoring: +01 bit4 set (timed fair draw), +15=0 elapsed hundredths, +12=1 visual variant. Each qualifying outcome increments E0AB; letter identity is the ordinal collected count, not a different visitor type.",
+    "completion": "Count5 sets E02D bit0; disables active gameplay; plays cue2; native0535 increments lives, clears E0AB and tallies20000 before round advance."
+  },
+  "bomb": {
+    "evidence": [
+      "3028-306F",
+      "2193-223E",
+      "2288-22D7",
+      "9B4D-9B79",
+      "A462-A499",
+      "AA29-AA8F"
+    ],
+    "state": "E073 low nibble nonzero means active; upper bits used for idle animation",
+    "door": "E03C, zero denotes no active bomb; drawing record E4E0 with door atE4E2; E02D bit3 active effect flag",
+    "spawn_conditions": "Door progression reaches stage6; deposit count at that door=0; door +02 bit0 clear; door absent from E030-E033 neighboring-door exclusion list; E03C=0; robber outcome count E0B9 meets next threshold at pointer E144 plus index E146. Set E03C to that logical door, draw bomb, initialize fuse.",
+    "spawn_threshold_tables": "1428: 16 difficulty-selected pointers, stored atE144; thresholds indexE146 compared against robber outcome countE0B9; initialization10FD-1108.",
+    "fuse_digits": [
+      "E077 (tens)",
+      "E078 (units)"
+    ],
+    "initial_decimal": 99,
+    "divider": "E075 starts9; every tenth update decrements decimal digits by1; E076 tracks borrow cadence.",
+    "nominal_fuse_updates": 990,
+    "nominal_fuse_seconds": 16.22044312046174,
+    "expiry": "Digits zero:17E3 stops gameplay, schedules0615 life loss; stops cues13 and0, starts cues12+14+19 simultaneously.",
+    "defuse": "Fire at matching E4E2 door while empty-door handler is selected and E02D bit3 set: awards100 and clears flag. AA29-AA8F clears bomb drawing and fuse via22B4. This is shooting the bomb, not a separate disarm input.",
+    "reference": {
+      "json": "assets/arcade/screens/bomb-door.json",
+      "mame_png": "assets/arcade/screens/bomb-door-mame.png",
+      "method": "Natural no-input attract mode, frame6362, logical door index10 (displayed11); no RAM injection."
+    },
+    "spawn_thresholds_by_difficulty": [
+      {
+        "difficulty": 1,
+        "address": "0x1448",
+        "threshold_bytes_including_200_guard": [
+          5,
+          10,
+          200
+        ]
+      },
+      {
+        "difficulty": 2,
+        "address": "0x144B",
+        "threshold_bytes_including_200_guard": [
+          3,
+          14,
+          200
+        ]
+      },
+      {
+        "difficulty": 3,
+        "address": "0x144E",
+        "threshold_bytes_including_200_guard": [
+          4,
+          12,
+          200
+        ]
+      },
+      {
+        "difficulty": 4,
+        "address": "0x1451",
+        "threshold_bytes_including_200_guard": [
+          3,
+          12,
+          200
+        ]
+      },
+      {
+        "difficulty": 5,
+        "address": "0x1454",
+        "threshold_bytes_including_200_guard": [
+          200
+        ]
+      },
+      {
+        "difficulty": 6,
+        "address": "0x1455",
+        "threshold_bytes_including_200_guard": [
+          5,
+          11,
+          16,
+          200
+        ]
+      },
+      {
+        "difficulty": 7,
+        "address": "0x1459",
+        "threshold_bytes_including_200_guard": [
+          6,
+          200
+        ]
+      },
+      {
+        "difficulty": 8,
+        "address": "0x145B",
+        "threshold_bytes_including_200_guard": [
+          7,
+          200
+        ]
+      },
+      {
+        "difficulty": 9,
+        "address": "0x145D",
+        "threshold_bytes_including_200_guard": [
+          3,
+          9,
+          20,
+          200
+        ]
+      },
+      {
+        "difficulty": 10,
+        "address": "0x1461",
+        "threshold_bytes_including_200_guard": [
+          9,
+          200
+        ]
+      },
+      {
+        "difficulty": 11,
+        "address": "0x1463",
+        "threshold_bytes_including_200_guard": [
+          10,
+          200
+        ]
+      },
+      {
+        "difficulty": 12,
+        "address": "0x1465",
+        "threshold_bytes_including_200_guard": [
+          5,
+          10,
+          17,
+          200
+        ]
+      },
+      {
+        "difficulty": 13,
+        "address": "0x1469",
+        "threshold_bytes_including_200_guard": [
+          200
+        ]
+      },
+      {
+        "difficulty": 14,
+        "address": "0x146A",
+        "threshold_bytes_including_200_guard": [
+          4,
+          11,
+          200
+        ]
+      },
+      {
+        "difficulty": 15,
+        "address": "0x146D",
+        "threshold_bytes_including_200_guard": [
+          7,
+          12,
+          17,
+          200
+        ]
+      },
+      {
+        "difficulty": 16,
+        "address": "0x1471",
+        "threshold_bytes_including_200_guard": [
+          200
+        ]
+      }
+    ],
+    "fuse_tick_limit": "Nominal990 game update calls. Suspension of subsystem updates or task scheduling can change wall-clock lifetime; no fresh fuse-to-explosion timing probe performed.",
+    "threshold_limit": "200 (C8) is the last threshold byte in each row, not an explicitly checked terminator. The compare/increment code would read subsequent ROM bytes if 200 outcomes were reached; that edge case is unverified."
+  },
+  "natural_round_bonus": {
+    "evidence": "0553-0576,C3A4-C5ED,589A-58BD,C939-C94C",
+    "deposit_bonus": "For deposit ordinal n, tier=min(floor((n-1)/12),4), points=[50,100,150,200,300][tier]. Process at most60 deposits. E0CD is destructively decremented by tally.",
+    "deposit_tiers": [
+      50,
+      100,
+      150,
+      200,
+      300
+    ],
+    "maximum_counted_deposits": 60,
+    "average_reaction_bonus": "If E14F (timed-shot count) nonzero, divide E14D (sum elapsed hundredths) by E14F. Helper589A increments quotient when remainder>=5 (fixed threshold, not half divisor). If resulting quotient q<10, add(10-q)*1000; else add0.",
+    "time_bonus": "100 points for each remaining E0A5 time-bar unit, added atC5A9-C5B1.",
+    "formula": "sum deposit tiers + average reaction bonus + 100*remaining_time_units",
+    "round_multiplier": "No round-number multiplication in this routine. Difficulty affects draw windows and thus achievable reaction bonus.",
+    "example": "12 deposits =>600 base; 56 remaining time units =>5600; no recorded timed shots =>0 reflex bonus; total6200.",
+    "limit": "Static decode; no fresh natural round-clear playthrough captured."
+  }
+}

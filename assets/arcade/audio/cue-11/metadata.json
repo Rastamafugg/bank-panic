@@ -1,0 +1,36 @@
+{
+  "id": 17,
+  "name": "hat shot effect",
+  "duration_frames": 11,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 90,
+  "events": "cue-11/events.tsv.gz",
+  "sha256": "98fe347677e9a8a1212d65a858c6cd1a8da19829ff7e02259cd5cd0ebffc80a5",
+  "uncompressed_sha256": "9988ec69a714def33e8ac37e0bb9dea7a18ab7b1e45780b932e4c23cb1089277",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    2
+  ],
+  "active_channels": [
+    {
+      "chip": 2,
+      "channel": "tone0"
+    },
+    {
+      "chip": 2,
+      "channel": "tone1"
+    }
+  ],
+  "peak_active_tones": 2,
+  "peak_active_noise": 0,
+  "peak_active_total": 2,
+  "peak_active_per_chip": [
+    0,
+    0,
+    2
+  ],
+  "cue_write_count": 48,
+  "debugger_frame_origin": 4302,
+  "cpu_cycle_origin": 181760761
+}

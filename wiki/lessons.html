@@ -1,0 +1,646 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reusable CoCo 3 and 6809 lessons</title><link rel="stylesheet" href="shared/css/wiki.css"></head>
+<body><main class="wiki-main"><h1>Reusable CoCo 3 and 6809 lessons</h1>
+<p>Shared CoCo 3 and 6809 lessons carried across LadyBug, Pengo, Bump n Jump, and Bank Panic. Project-specific examples remain historical evidence and do not establish Bank Panic behavior.</p>
+<ul>
+<li>Separate authored source, generated artifacts and execution evidence. Prove live bytes before interpreting CPU behavior. Pengo's XRoar verifier compares every visible payload byte with the current ROM.</li>
+<li>Keep generated artifacts under build and retain small manifests, hashes and decisive evidence. Keep commercial program/system ROMs outside version control.</li>
+<li>Keep GMC tester code/data below $E000: only $C000–$DFFF is visible in the proven cartridge setup. Use multiple self-contained images when a library would overflow; padding a ROM does not extend its visible window.</li>
+<li>Force TY=0 cartridge visibility, enable SCS in GIME Init0, select cartridge sound through the PIAs, mute the physical PSG before enabling the audio master, then mute again. Preserve those operations from LadyBug's tested utility.</li>
+<li>Preserve delay between SN76489 writes. The recovered audio_write routine retains its four NOPs and call/return overhead.</li>
+<li>A tick wait must resume decoding when its decrement reaches zero. Pengo corrects the recovered tester's extra-tick wait behavior and checks every cue pointer/wait/active state in XRoar.</li>
+<li>Do not substitute DAC joystick scanning into a GMC keyboard loop: audio routing/muting during analog conversion can introduce audible interruption. This utility keeps LadyBug's keyboard matrix control.</li>
+<li>Keep the stack and mutable state below the framebuffer; MMU-off framebuffer $0800–$7FFF and stack $07FE are retained. The font now uses eight-byte glyphs expanded during menu rendering to reduce cartridge space.</li>
+<li>Before future banking work, declare mapping ownership. Code cannot dereference another physical owner through its own execution window. Install phase owners before calling shared addresses and verify bytes after handoffs.</li>
+<li>For future game rendering, complete all dynamic overlays before publishing the framebuffer. Test natural phase/input sequences as well as controlled states. Current arcade map verification proves extracted pixels, not future CoCo gameplay.</li>
+</ul><p>Reused project layout: src, scripts, assets/arcade, tiled, build, docs, wiki. The active LadyBug game engine, tickets, diagnostic worktrees and web monitor were not transplanted; their game-specific assumptions require separate design.</p>
+<h2>Phase 1 launch and timing evidence</h2>
+<ul>
+<li>Set native GIME Init0 (memory management unit, IRQ enable, forced <code>$FExx</code> RAM and cartridge SCS) before explicitly clearing SAM TY for cartridge reads. Stage resident and core windows below <code>$C000</code> until switching to all-RAM. The fixed vector at <code>$FEF7</code> survives <code>PAR7=$34</code> and IRQ return with the scoped page still mapped.</li>
+<li>Use <code>$FF40</code> for game bank selection and <code>$FF41</code> for its SN76489 data port. XRoar 1.10 also accepts the even <code>$FF44</code> mirror. MAME 0.220 with <code>games_master</code> reaches the all-RAM resident on <code>$FF40</code> and halts at the bank-2 signature check when only the bank-select operands change to <code>$FF44</code>. The standalone tester remains unchanged.</li>
+<li>XRoar's GDB <code>monitor cycles</code> advanced four units over four two-cycle <code>NOP</code> instructions. It reports event ticks divided by 16, not fast CPU cycles, and the stub has no raw <code>event_ticks</code> monitor command. The <code>-trace-timing</code> instruction trace measured 16 event ticks per NOP, so divide raw ticks by eight for fast CPU cycles. Discard the first timing delta after enabling trace: it includes time since the previous traced instruction.</li>
+<li>XRoar does not read back <code>$FF98/$FF99/$FF9D</code> as configuration registers. Use an instruction trace for the initialization writes, a bus write watchpoint for each <code>$FF9D</code> commit, and six-bit palette and page-register reads for their live values. Verify both backbuffer mappings and compare the complete buffers again after repeated flips. These checks do not replace physical display or audio tests.</li>
+</ul>
+<h2>Phase 2 compositor and regression tooling</h2>
+<ul>
+<li>Keep a save-under (pixels beneath an actor) and a damage ledger per physical buffer. Restore the old actors in reverse order, apply damage to the restored background, then capture every new save-under before drawing any new actor. Publish only when all overlays are complete. The overlapping actor and damage fixture exercises both ownership directions.</li>
+<li>Pack separate streams for even and odd pixel starts; odd starts can share the first or last byte with background pixels. Keep each stream inside one mapped asset page and exercise the separate framebuffer page boundary on row 204. Compare full packed frames and check guard bytes independently.</li>
+<li>Use the verifier's Python interpreter for the audio regression by default. Ubuntu WSL's Python 3.8 cannot evaluate the reused <code>list[int]</code> annotation at import time; postponing annotation evaluation keeps the same helper compatible. Default tester builds read the retained compressed trace. Only explicit refresh during extraction copies files from <code>build/cues</code>, so an ignored capture cannot replace versioned provenance during verification.</li>
+</ul>
+<h2>Phase 2 compositor results</h2>
+<ul>
+<li>Use one shared bounding-rectangle save-under for the four overlapping cars. Restore the separate warning strip first, then restore the car group; capture the next car group before the warning, and draw the warning after the cars. This order preserves the background when either overlay changes.</li>
+<li>Compile road rows into row-major blitters in physical page <code>$02</code>. The XRoar fixture measured 25,304 cycles on A and 25,167 on B during 18-row BACK catch-up with four overlapping cars, the warning and HUD, below the 27,000-cycle ceiling.</li>
+<li>The XRoar and MAME 0.220 fixtures each completed 120 commits with 0 misses; MAME captured all four <code>$FF40</code> signatures. Minimum cold-mute PSG spacing measured 11.175 µs. Physical CoCo 3 display and GMC listening remain pending.</li>
+</ul>
+<h2>Phase 3 maze and render costs</h2>
+<ul>
+<li>Read operands and tables as data, not encrypted opcode listings. The set 1 rev c Z80 sweep starts at already visited coarse cells and the walk's dead-end test omits the positive C check. Inject an Act 1 seed at <code>$2DD5</code>, compare the realized tile RAM and sample order at <code>$2E38</code>, and invoke the existing <code>$0D66</code> spawn routine explicitly. The normal first-round setup uses a separate fixed spawn path.</li>
+<li>Test simultaneous effects rather than extrapolating from isolated blitters. Combining an odd slide, moving Pengo, egg removal, wall shake and score carry initially missed a vertical commit. Expand opaque odd blocks and HUD digits once at boot; render repeated wall tiles by row; flag changed HUD cells for both owners in one scoped visit. The save-under, damage, capture and draw order is unchanged.</li>
+<li><code>LEAX</code> and <code>LEAY</code> update the zero flag on 6809; <code>LEAU</code> and <code>LEAS</code> do not. A HUD digit loop using <code>LEAU</code> with <code>BNE</code> ran past its intended three-byte score. Use an instruction that sets the branch condition explicitly.</li>
+<li>Scan all six PIA1 key columns and mask the PA7 comparator before applying a direct-page input override. Feed the override and the keyboard through one press-edge latch. Test both the override in XRoar and the emulated PIA keyboard matrix with the override disabled in MAME.</li>
+</ul>
+<h2>Phase 4 actor rendering and timing</h2>
+<ul>
+<li>Use direct packed writes and narrow erase strips only for known black regions with nonoverlapping actors. When clear-background actors overlap earlier actors, dispatch compiled per-alignment overlays in scoped pages (<code>$3C</code> for Sno-Bee walks, <code>$3D</code> for Pengo walks) instead of sparse-stream interpretation, and keep the sparse save-under path for unproven backgrounds. Keep owner-specific restore and damage order, and compare settled output for A and B independently.</li>
+<li>While SAM <code>TY=0</code> is active during boot, physical pages <code>$3C–$3F</code> select ROM/cartridge hardware rather than internal RAM, so LZSS expansion (which reads back from the destination window) cannot write directly to <code>$3C–$3F</code>. Stage compressed payloads targeting <code>$3C–$3F</code> through RAM pages below <code>$3C</code> (<code>$21–$24</code>) and copy them into place only after switching to <code>SAM_ALLRAM</code> (<code>TY=1</code>).</li>
+<li>Defer a score popup by one frame so its initial draw does not coincide with the full HUD score carry. Measure the carry and its following popup frame with moving actors, block and wall activity still enabled. Do not treat a fixture's timing margin as an exhaustive runtime bound.</li>
+<li>Keep the fixed low module between the mutable-state range and decode scratch; enforce the upper boundary in the cartridge builder. Preserve the fixed stack and scope only data through PAR7.</li>
+<li>For arcade flee, use the traced clock threshold and alignment dispatch, not the elapsed frames from one kill. Trigger the kill with inputs after a controlled actor setup to separate the actual Z80 state transitions from timer-injected evidence.</li>
+</ul>
+<h2>Scoped GMC audio fixture</h2>
+<ul>
+<li>Drive each track from fixed PAR6 and keep its cursor, wait counter and tone state in fixed PAR0. Restore <code>PAR7=$3F</code> before mixing the voices. The audio pages <code>$25–$27</code> load directly below the ROM-selected physical range and outside the boot staging and framebuffer allocations.</li>
+<li>Decode music into its own tone and attenuation state on every active tick. Choose the final voice owner after decoding all three tracks so an ending effect restores the current music values in that same tick. Compare with the last programmed PSG state before sending changed values.</li>
+<li>Bound each stream to one change per owned voice between waits. A looping stream ends after a positive wait so its end marker can return directly to the first command without an extra service tick. Verify this transition against PSG writes in a trace. Fixture results</li>
+<li>For a finite cue that owns its track until completion, keep servicing audio once per frame and gate the transition on the track's <code>AS_PAGE</code> byte. The decoder clears that byte when it reaches the end marker. Check it after the request has been serviced. Stops also clear the byte, and another accepted request can replace the cue, so a completion gate must control those requests.</li>
+</ul>
+<h2>Phase 5 integrated GMC audio</h2>
+<ul>
+<li>Convert AY mixer enables and volume levels at the service cadence. The SN76489 generates the square wave and noise between ticks. Sampling the instantaneous AY oscillator bit for attenuation previously muted 5,577 enabled <code>$81</code> tone frames. Count the first wait tick in every standalone slice so concatenation preserves source timing.</li>
+<li>Keep the dirty bit in <code>B</code> while copying a music register triple. <code>LDD</code> replaces it with the attenuation latch, so the low bits of the volume select which channels get refreshed. Load the continuation pointer from the outgoing <code>PAR7</code> page before mapping the next audio page.</li>
+<li>Program tone 2's period while its attenuation is <code>$F</code> when noise mode <code>$E7</code> uses that oscillator as its clock. Give each effect its own audible-vs-muted decision on the shared tone 0 and noise voices. Use fixed noise clocks for effects so tone 2 remains available to music. A silent effect voice releases its shared channel on the same tick, including before the effect stream ends.</li>
+<li>Compare all eight PSG registers against the standalone stream on every <code>$81</code> tick, including page transitions and the loop seam. The game elides redundant writes. Trace the actual PSG port to check consecutive latch/data writes and verify effect handback while music advances (see Bump 'n' Jump <code>scripts/verify_phase5.py</code>).</li>
+<li>Cartridge audio is mux position 2 (<code>SNDSEL=10</code>, with PIA1 CB2 high and CA2 low). Set <code>$FF01=$34</code>, <code>$FF03=$3C</code>, and <code>$FF23=$34</code> before the first PSG mute. Set <code>$FF23=$3C</code> to enable the mux and mute the PSG again. Keyboard initialization changes only bit 2 of the PIA1 control registers. <a href="release/reference/coco3/sound.html">CoCo 3 sound routing</a></li>
+<li>Run interactive XRoar with rate limiting enabled. XRoar 1.10 suppresses cartridge waveform generation while unthrottled. Phase 5 stays silent for about 13 seconds as boot expands 21 banked ZX0 streams, checksums their output, and copies and verifies staged pages before gameplay. The existing bootstrap selects <code>$FFD9</code> before reading the streams. Physical GMC cartridge timing remains unverified. <code>game-run</code> uses PulseAudio when the WSLg PulseAudio socket and the XRoar module are available.</li>
+<li>Cold boot renders the authored 320×192 loading screen on framebuffer B after the double mute, using the Course 1 boot palette. Both rows of the original arcade period tile fit in <code>PAR3</code> at scanlines 102 and 103. Every 15 vertical-border interrupts, the handler at <code>$FE00</code> saves <code>PAR3</code>, maps the loading page, draws a dot or clears the row, and restores the interrupted mapping. The loader masks interrupts and clears the GIME IRQ source before setting all-RAM mode. Copying the core page replaces the loading vector with the game vector.</li>
+<li>Set MAME 0.220's machine configuration <strong>Becker Port</strong> to <strong>Off</strong> for the GMC. Its default <strong>On</strong> diverts <code>$FF41</code> to the virtual DriveWire serial port while leaving <code>$FF40</code> bank selection functional. The CPU watchpoint still reports PSG writes. The verifier measures waveform variation during gameplay to reject silence and constant sample offsets. XRoar's capture also exercises the CoCo audio mux because MAME models the GMC with a separate speaker.</li>
+<li>Keep active-frame audio inside the timed window after <code>frame_publish</code> and never interrupt <code>PAR7</code>-executed callers without restoring <code>PAR7=$3F</code> before mixing voices from fixed <code>PAR6</code> and <code>PAR0</code>.</li>
+<li>Pre-encoding stripped SN76489 streams as 3-byte register triples (plus repeat waits <code>$02</code>, multi-voice mute <code>$1E</code>, and stop <code>$00</code>) removes runtime latch assembly and bit-mask shifting while preserving cycle-exact stripped 4-byte stream output via round-trip verification.</li>
+<li>On the 6809, <code>CLR addr</code> clears both <code>Z</code> and <code>N</code> (setting <code>N=0</code>). Reload or <code>TSTA</code> before branching on bit 7 (such as <code>AUDIO_MUSIC_FORCE</code> in <code>AUDIO_PENDING_MUSIC</code>) after clearing a pending mailbox.</li>
+<li>Clear pending audio mailboxes when consumed in <code>game_audio_step</code> (with <code>init_audio</code> setting initial <code>MUSIC_READY</code>) rather than unconditionally at the top of <code>game_step</code>, so boot requests survive to frame 1 while <code>AUDIO_MUSIC_FORCE</code> safely stops any active track before admitting a new reveal or retry track.</li>
+<li>Track programmed register state in <code>AUDIO_OUTPUT</code> across cues so unchanged tones across cue transitions emit only updated attenuation bytes, and keep XRoar cycle traces free of <code>-trap-trace-n 1</code> on <code>$FF41</code> because single-instruction trap limits truncate <code>monitor("trace 1")</code> output.</li>
+<li>Pack expanded RAM pages with grouped ZX0 streams (<code>BOOT_STREAM_COUNT=21</code>, 6,234 B compressed for 36,014 B of audio across pages <code>$10</code>–<code>$17</code>) so all Phase 4 + Phase 5 assets and the loading screen fit within the 4-bank 64 KiB GMC ROM. The highest occupied offset in every bank is at or below <code>$3DFF</code>. The image has 11,960 readable bytes unoccupied.</li>
+<li>Place the audio mixer and PSG writer (<code>core_audio.s</code>) in fixed <code>PAR7=$3F</code> while keeping the stream decoder (<code>audio.s</code>) in <code>PAR6=$3E</code> and <code>AUDIO_SLOTS..AUDIO_OUTPUT</code> in fixed <code>PAR0</code> (<code>$07D5–$07FF</code>, with mailboxes at <code>$18–$1B</code>). Maintain at least 15 fast 6809 cycles (8.381 &micro;s &ge; 8 &micro;s) between consecutive <code>GMC_PSG</code> (<code>$FF41</code>) writes, and condition MAME's <code>$FFDF</code> handoff watchpoint on loader PC (<code>$0300–$07FF</code>) so CoCo 3 BIOS pre-cartridge <code>$FFDF</code> writes do not count boot <code>$FF40</code> selects as post-handoff writes.</li>
+<li>Load the rival's 144-byte save-under pointer for both capture and restore. The pose pointer addresses coordinates and the asset frame. Map the core page at traffic update entry because a pushed rival can call its movement routine before the first terrain probe. The live XRoar check compares vacated rival bounds on both display buffers against pristine road in the other half of each buffer. It found 70 trail bytes in the first checked footprint before the fix and zero across all 544 checked bytes after the fix.</li>
+<li>Keep active-frame hot paths (<code>visible_pointer</code> 8-bit row wrap without redundant <code>DRAW_ROW</code> reloads, single-iteration <code>visit_cars</code> unrolling under <code>PHASE3</code>, inlined <code>scope_enter</code>, and inline <code>GMC_PSG</code> writes in <code>audio_mix_voice</code>/<code>audio_mix_noise</code>) within the 27,000-cycle ceiling: Phase 5 verified at A=26,863 / B=26,539 cycles in XRoar 1.10; physical CoCo 3 + GMC hardware listening remains pending.</li>
+</ul>
+<h2>Pengo Phase 6 attract rendering and timing</h2>
+<ul>
+<li>Reserve GIME palette slots 12–15 for the curtain sky and mountains. During the live aurora cycle, compare all 16 palette values on every frame and watch slots 0–11 for writes. The watchpoint also catches a write that repeats the existing value.</li>
+<li>Cap demo tile work at twelve 8×8 tiles per video frame. Hold the visible buffer until the background updates and actors for that source frame are ready. Verify deliberate holds separately from missed vertical-blank commits.</li>
+<li>Use the demo source-frame cursor for completion. The arcade maze matcher loses the perimeter when the star border replaces the walls. Join that interval to the resumed maze segment and verify both the restored palette and the terminal source frame. Byte-delta terrain records need independent cursors for both framebuffer owners.</li>
+<li>Cycle demo ice through palette slot 7 and the star border through slots 8–15. This preserves the fixed sprite colors and avoids redrawing unchanged ice and star pixels on color-change frames. Crumbling keeps screen-down artwork and permutes all four tile quadrants together.</li>
+<li>Use one set of bottom-anchored logo paths for the menus and title. The center-crossing trigger keeps the changing tile column within the sprite footprints. The logo ends at y=79, leaving the selection-relative Pengo free to start its push loop during the entrance.</li>
+<li>Keep the title's typed cells and diamond palette writes in a timed tile stream. Advance its cursor for each framebuffer owner, updating the restored background cache before drawing sprites. Reset both cursors on reentry and compare the subtitle scanlines throughout the later logo animation.</li>
+<li>Hydrate both gameplay framebuffer owners from the live grid before painting transparent Ready text. Restore the eight intersecting gameplay cells from that grid before releasing the round clock.</li>
+<li>Schedule tally scores and the bonus highlight in separate vertical-blank intervals for each buffer. On an Options selection change, paint the labels during a hold and publish the buffer after painting its values and Pengo push pose. Keep the menu entrance step out of selection repaint frames. Verify both buffer swaps and measure each paint pass against the active-frame limit.</li>
+<li>Options returns to the main menu with <code>OPTIONS</code> selected. Wait for the sliced menu load to finish before sending the next input; an 80-frame cutoff can discard navigation during loading. The timing fixture allows up to 180 frames, asserts selection 1, then presses Down once and asserts selection 2 before confirming Credits.</li>
+<li>Cold-boot loading dots at <code>$5F61</code> and <code>$6001</code> (scanlines 101 and 102) cross the <code>$6000</code> MMU boundary between <code>PAR2</code> and <code>PAR3</code>. The forced-RAM loading IRQ at <code>$FE00</code> must save, map to framebuffer B (<code>FB_B_PAGE+1</code> / <code>FB_B_PAGE+2</code>), and restore both <code>GIME_PAR+2</code> and <code>GIME_PAR+3</code> so dot updates during <code>p6_boot_title</code> cannot write into framebuffer A while <code>attract-menu</code> is prepared on A.</li>
+</ul>
+<h2 id="bnj">Bump 'n' Jump verified findings</h2>
+<ul>
+  <li>Decode DECO C10707 opcodes by swapping bits 5 and 6 only during an opcode fetch. Read operands and terrain tables as stored (Bump 'n' Jump historical note).</li>
+  <li>Keep the course as 64 selectors into 16 packed 128-byte sector templates. Look up terrain contact in the two separate 64-byte-per-tile mask banks. Road art alone cannot establish whether a landing is safe (Bump 'n' Jump <code>assets/arcade/courses.json</code>).</li>
+  <li>Draw the tester menu once at boot. On a selection change, clear just the label rectangle in character row 21 and draw it with pre-expanded glyphs. XRoar observed zero changed bytes outside the row and a peak of 16,089 cycles in a 29,979-cycle service interval (Bump 'n' Jump tester redraw verification).</li>
+  <li>For the 4 MHz GMC conversion, divide the AY2 channel A source period by four for <code>$0B–$12</code> before SN76489 conversion. This raises the intended tone frequencies fourfold before hardware rounding and clamping. Physical GMC listening remains pending. <a href="extraction.html#audio">Bank Panic audio extraction</a></li>
+  <li>Package <code>$81</code> as independently selectable slices of at most 2,400 stream bytes. Verify live cartridge window bytes and each slice timeline. The corrected 34-stream library passes across 11 ROM images in XRoar (Bump 'n' Jump tester verification).</li>
+</ul>
+<p><a href="roadmap.html">Verification gates</a> · <a href="index.html">Bank Panic wiki</a></p>
+<h2>Bump n Jump Phase 4 frame budget</h2>
+<ul>
+<li>The original peak trace reached 28,469 fast 6809 cycles. Its compiled road page consumed about 10,278 cycles, with repeated resident row accounting and dispatch adding further cost. Let common compiled layouts fall through a bounded contiguous source-row group, handle destination ring wrap inside that group, and account for its rows once on return. Descriptor bit 7 marks this grouped path and must be masked before a physical PAR7 mapping; boot draws set the group count to one.</li>
+<li>Keep the first two rival captures in the restore/road stage and the remaining captures after HUD painting, before drawing any actors. A third early rival capture exceeded the budget with the enlarged airborne player. Use a traffic-specific descriptor/transfer dispatcher, and convert reserve digits while the terrain table is already mapped. Both dispatcher paths are compared with independently packed extracted pixels and pristine restore bytes in both alignments.</li>
+<li>The final 160-commit XRoar fixture measured A=26,649 / B=26,831 cycles with zero unexpected misses. MAME independently checks boot, bank signatures and emulated PIA keyboard input. These sampled emulator checks leave physical display and GMC listening pending and do not establish an exhaustive runtime bound.</li>
+<li>MAME reached resident entry by diagnostic frame 720 after unpacking 39 streams. Allow 20 emulated seconds for the Phase 4 boot/120-commit and keyboard fixtures. Verify the stream count from the manifest; the Phase 1 helper's original eight-second run and fixed three-stream proof cannot qualify this image.</li>
+</ul>
+<h2>Bump n Jump Phase 6 implementation</h2>
+<ul>
+<li>Keep the engine in an independent decoder slot at <code>$0748–$074F</code>, after the 18 road descriptors, with its tone shadow in retired boot scratch <code>$1C–$1E</code>. Engine commands <code>$0B–$12</code> must not compete in the crash/effect mailbox. MAME sound dispatch sends <code>$01/$06</code> to <code>$F152</code>, and engine commands to <code>$F20F</code>; <code>$F5B8</code> loops a stream and <code>$F5BF–$F5D1</code> restores the saved engine after an effect. Preserve captured period/attenuation changes and remove latch startup silence from the repeated CoCo engine stream.</li>
+<li>Restore the core page before calling a core helper. A terrain lookup can leave PAR7 on an asset page, so a resident traffic-clear trampoline must map <code>CORE_PAGE</code> before entering its core implementation. Stream decoders and descriptor admission remain resident because they execute while PAR7 exposes audio data.</li>
+<li>The animated loader masks interrupts and disables GIME IRQ before replacing the core page. Runtime core code may reuse retired loading-IRQ RAM at <code>$FE00–$FEF6</code>; it must end before the forced jump at <code>$FEF7</code> and never execute in the <code>$FF00</code> I/O window. The packer enforces this endpoint independently of the 8 KiB physical-page ceiling.</li>
+<li>Use compact mask/value blitters for the eight finish sprites on the lifecycle page. Their capture and restore paths use the same 144-byte save slot as traffic, including nine bytes per row for either pixel alignment. Eight additional fully compiled sprite variants exceed the existing asset-page allocation.</li>
+<li>Unroll the nine-byte row inside the shared finish draw, capture and restore
+routines. The original byte loops made the 100-refresh finish fixture peak at
+27,415 / 27,407 fast cycles. Keep the compact mask/value sprite data and row
+loop, preserving both alignments and the reversed save-under byte order.</li>
+<li>The later Autumn finish fixture reached 27,013 cycles with the unrolled
+flag rows. Those rows use only A for pixels, so keep their 16-row counter in
+B instead of <code>ACTOR_HEIGHT</code>. Calculated from 6809 instruction
+timings, this saves 68 cycles per flag in each draw/capture/restore operation
+without expanding the pixel routines or changing their save-under layout.</li>
+<li>Keep observed ROM startup and requested startup adaptation distinct. The arcade fills four slots through top-entry spawning; the immediate surrounding formation is explicitly a CoCo adaptation. Partial blocked masks slide or stop autonomous traffic; a fully blocked arcade vehicle can disappear without exploding. Do not use that disappearance as evidence for an autonomous crash sound.</li>
+<li>Use unsigned <code>ABX</code> for the 136-entry traffic sequence. The
+6809 <code>B,X</code> mode sign-extends indices 128 through 135; a live
+pre-fix fixture produced enemy types 16, 225 and 239 instead of 0 through 9.
+Test every sequence value, including the wrap to entry 46.</li>
+<li>A newly terrain-wrecked enemy can retain Y=22 until the next update
+removes it. Subtracting the camera offset 24 wraps its pose Y to 254.
+The unbounded compiled sprite then writes beyond the framebuffer windows
+into resident code. A live write watchpoint caught the wreck blitter at
+<code>$E1CD</code> overwriting <code>$C2FC</code>, followed by CPU runaway
+with S in video RAM. Reject out-of-screen enemy, popup and load poses before
+the compiled renderer. Check resident bytes and framebuffer guards during
+the continuous 64-sector Autumn route test.</li>
+<li>Restore GMC bank zero before <code>SAM_ALLRAM</code> hides the cartridge.
+The boot header must be visible for a reset that retains the bank latch;
+all later bank writes remain forbidden. BASIC's warm-start byte
+<code>$0071</code> shares <code>OPTION_LIVES</code> (3 through 5), never its
+<code>$55</code> warm marker, so <code>$0072/$0073</code> option bytes must
+not become a warm vector. Clear the marker before handoff and verify real
+emulator reset through BIOS, unpacking, cold mute and Title initialization.
+XRoar 1.10 itself resets its GMC latch to zero, so that emulator cannot
+alone prove a physical latch-retention fix. Physical GMC reset remains pending.</li>
+<li>MAME frame callbacks sample arbitrary CPU instructions. During an attract
+transition the new scene number briefly coexists with the old owners and
+timer 240. Check pixels only when both owners are complete and the current
+dwell is 1 through 239. A zero timer also excludes the final paint/publish
+window. The original scene-2 mismatch was a checkpoint race, not a rendered
+pixel difference.</li>
+<li>The full Autumn sweep exposed a 29,809-cycle compact-road frame at maximum
+speed, beyond the 27,000-cycle budget. A later four-rival frame at world
+<code>$19CE</code> reached 29,835 cycles even with constant-store layouts;
+its traffic update alone took 5,531 cycles. Phase 6 therefore splits every
+catch-up larger than twelve rows. Hold the visible owner for an extra refresh
+and draw the second road mirror separately. Capture all non-player overlays during the separate
+mirror pass; the final HUD/draw pass then captures only the player. Ordinary
+two-refresh transactions retain their two early rival captures. Preserve NEXT
+and the road descriptors until the final
+HUD/actor publish; count the extra hold explicitly. Simulation advances after
+the completed transaction, so those complex sections update less frequently.
+This is a CoCo scheduling adaptation, not an arcade timing claim.</li>
+<li>Deduplicate the actual TMX layer pixels into seven-line tiles instead of
+storing eight complete 36,000-byte framebuffers. Preserve full portrait
+content by mapping each eight-line source tile row to seven CoCo lines and
+centering the 240-pixel artwork. Keep this adaptation separate from the
+unchanged 1:1 driving/collision world.</li>
+<li>Keep the scope signature at the beginning of page $34 when adding scene
+code. Scoped code must return to fixed resident code before calling anything
+that remaps PAR7. The resident dispatch restores the core page before the
+existing lifecycle, audio and driving routines run.</li>
+<li>Explicitly clear the new $06F0–$06FF state. The existing direct-page clear
+ends at $0100 and random RAM otherwise selects arbitrary attract modes.</li>
+<li>A demo Jump request must remain held until the engine reports takeoff.
+One video-frame pulse can coincide with a deliberate compositor hold and
+never reach a simulation update. Release after takeoff so landing does not
+trigger a second jump.</li>
+<li>Verify fixed-screen pixels and both owners independently, count scheduled
+screen holds separately, and measure scene painting as well as active driving.
+Physical CoCo 3 display and GMC listening remain pending.</li>
+<li>Publish card palettes through the VBLANK latch with the completed buffer.
+Suppress a pending road blackout while Ready is painted, then reinstate it
+for the bounded road refill. After a lifecycle card, discard old sprite
+save-under data and recover the selected course palette from the terrain
+table before returning to gameplay. Do not replace a card publisher's
+completed-frame decision with an odd-frame lifecycle hold.</li>
+<li>Unroll the seven-line screen tile copier and convert each six-digit rank
+score once per painted row. Repeating the decimal conversion per character
+adds work at large scores. Include a 999999 ranking fixture in scene timing
+and check the displayed palette as well as framebuffer bytes.</li>
+<li>Replace captured lifecycle values at their TMX cell positions: top scores
+on source row 2, Continue countdown on row 13, initials timer on row 16,
+initials/ranking from row 19, and tally count/bonus/season/course on rows
+11/18/20/29. Verify the six-digit score fields at 999999. This keeps the
+retained arcade labels attached to their live values.</li>
+</ul>
+<h2>Step 2 verification corrections</h2>
+<ul>
+<li>Crash command <code>$01</code> is noise-only in the retained conversion;
+<code>$06</code> also owns a tone. Check both tone and noise when counting
+effect releases. Requiring two tone releases rejects correct playback of
+the noise-only crash. Continue comparing all eight PSG registers on every
+captured tick in both audio modes.</li>
+<li>The MAME mix fixture starts crash <code>$06</code> at commit 30; its
+retained stream spans 312 audio ticks. The former 120-commit endpoint could
+not observe release. Run the Phase 6 fixture to commit 420 and require live
+effect ownership followed by restored music/engine snapshots in both modes.
+Earlier Phase 5 fixtures retain their 120-commit endpoint.</li>
+<li>MAME frame callbacks can sample before the next keyboard poll. A one-refresh
+Enter release sample retained <code>INPUT_PHYSICAL=$10</code> for one callback
+despite the released emulated key. Hold each keyboard fixture state for two
+refreshes before sampling. Still require the exact physical/held bits, disabled
+overrides, and a single credit edge while the credit key remains held.</li>
+<li>Keep XRoar stopped until the headless host reset bridge acknowledges its
+call to <code>xroar_soft_reset</code>. A signal sent immediately before
+Continue can arrive after the debugger receive hook checks its flag, leaving
+gameplay running without a reset. Exchange stopped debugger queries until
+the bridge emits its acknowledgement, then continue through BIOS and the
+loader. This changes only test transport; it does not emulate a reset by
+rewriting game RAM or registers.</li>
+<li>Before launching a debugger probe, require the cartridge file to equal
+the image loaded with the manifest. After explicitly selecting cartridge
+visibility, SCS and GMC bank zero, prove the live entry bytes before setting
+the program counter. Entry mismatch diagnostics now include live/expected
+bytes, PC, PAR6/7 and the on-disk ROM hash. A subsequent cold launch traced
+<code>RESET</code> to <code>$8C1B</code> after the debugger had forced the
+cartridge entry PC: an early attach left the power-on reset pending. Complete
+one BIOS instruction before changing the map or PC. Six boot probes passed
+after this synchronization. The original byte-mismatch report had no byte
+dump, so its exact cause cannot be established retrospectively.</li>
+</ul>
+<h2>Phase 6 Step 3A implementation</h2>
+<ul>
+<li>Existing CoCo TMX files are authored input. The screen exporter creates
+missing maps and validates existing maps without replacing them. Gameplay,
+Title and Continue source files remain authoritative.</li>
+<li>The arcade reserve car is character <code>$73</code>. Its 48 nontransparent
+pixels match each reserve indicator at (24,216) and (32,216) in the retained
+driving reference. These indicators are distinct from the road vehicles.</li>
+<li>The loading logo and trademark use retained character tiles. The logo is
+copied before enabling the existing vertical-border dot IRQ; its data increases
+the bank-zero bootstrap reservation to 3,072 bytes.</li>
+<li>The expanded side HUD uses a separate scheduled compositor stage before
+actor capture and drawing. Its erase program runs in scoped page $34 and returns
+to fixed resident code before restoring PAR7. Keyboard bindings occupy
+$03C4–$03DB, in the gap between the two player ownership records. Road slots
+remain $0700–$0747 and audio state remains $07D5–$07FF.</li>
+<li>Verifier fixtures must account for the extra HUD hold: the death countdown
+is 32 simulation updates, not 32 display refreshes. Seed controlled rivals only
+at a completed composition boundary, then wait for both buffers to publish
+before comparing vacated footprints with clean road pixels.</li>
+<li>CoCo menu cards retain their authored columns and adapt each eight-line
+TMX row to the existing seven-line card atlas. Gameplay HUD artwork keeps its
+eight-line tiles. Emulator verification receipts and physical hardware checks
+must be reported separately.</li>
+</ul>
+
+<h2>Phase 6 Step 3B authored sequences</h2>
+<p>Profile the actual peak frame before splitting animation work. The failing
+27,253-cycle A frame painted Game Over row 2 with two 999999 values;
+the 27,357-cycle B frame painted initials countdown row 16. Decimal timer
+conversion ran for all 40 tile columns even though only two cells use it.
+Reject other columns before conversion. For six-digit scores, subtract into
+the working low word and restore only the final failed subtraction per digit;
+commit the high byte only on success. This removes temporary-word stores and
+reloads from every successful subtraction. These changes preserve authored
+reveal times and paired-owner publication without adding a scheduled hold.
+The verifier records pre-frame mode, scene, row and owner count for each
+per-audio-mode peak, since post-frame row state can already be reset.</p>
+<p>The December 2, 2026 scene/transition trace measured A=26,161 and B=26,390
+fast 6809 cycles in each audio mode across 9,262 traced frames. Compared with
+the failing peaks, the maxima fell by 1,092 and 967 cycles respectively,
+leaving at least 610 cycles below the 27,000-cycle ceiling. These are sampled
+emulator measurements, not an exhaustive runtime bound or physical timing
+qualification.</p>
+<p>The full Step 3B WSL game build exited 0 on December 2, 2026. Active
+gameplay in each audio mode measured A=18,178 / B=18,972 cycles, and the
+64-sector Course 3 sweep sampled A=23,968 / B=24,075, below 27,000. The
+inherited loading-logo, live bank-byte, reset, guard, zero-trail, PSG-register
+and WAV checks pass: minimum PSG spacing is 8.381 microseconds, cold double
+mute is intact, and post-handoff bank writes are zero. MAME runs with Becker
+disabled. The three protected authored TMX files retain their pre-build
+SHA-256 hashes. Keep physical CoCo 3 display, GMC listening and reset checks
+pending and separate from these emulator receipts.</p>
+<p>Card state must not alias cached HUD digits. The driving-demo transition
+trace showed a reveal clock replacing decimal digit indices, followed by
+<code>hud_pair_paint</code> dispatching outside its compiled glyph table.
+Private card scratch at <code>$03DC-$03E6</code> preserves the HUD caches;
+the cartridge builder rejects overlap with keyboard state or owner B.
+Reproduce the full Rules-to-ranking-to-demo sequence: entering a demo directly
+from a fresh boot did not expose this corruption.</p>
+<p>A lifecycle delay must preserve the renderer's publish decision. The tally
+wait previously forced <code>HOLD_NEXT=1</code> after a completed card,
+painting both counted owners into one physical framebuffer. Return the
+lifecycle action without changing <code>HOLD_NEXT</code>; compare both physical
+owners and check each reveal before and after its authored timestamp.</p>
+<p>MAME 0.220 <code>bnj</code> per-frame foreground and sprite RAM captures
+establish 65-refresh Rules/ranking line intervals and 48-refresh tally text
+intervals. Source hashes and absolute event frames are retained in
+<code>assets/arcade/phase6-sequences.json</code>; commercial RAM dumps remain
+under ignored <code>build/phase6-reference/</code>. The car-point demonstration
+occurs during arcade attract driving, separately from the Rules text card.</p>
+<p>CoCo TMX <code>Initial Actors</code>, named Path layers and event objects are
+editable source, following Pengo's convention. The compiler reads their
+keyframes and reveal times. Gallery sprites use 8-by-7 runtime cells and
+paired owner publication; the gameplay engine retains its pixel geometry,
+complete jump and terrain-checked landing. Source arcade paths, gallery
+projections and safe post-landing CoCo traffic paths are explicitly separate.
+The side HUD is copied from the protected gameplay source. Gameplay, Continue
+and Title TMX bytes are preserved.</p>
+<p>Initials use a 10/10/6-letter grid plus SPA, RUB and END, four-direction
+navigation, an alternating car selector, live initials and top-five insertion.
+The ranking is beside the grid. The idle arcade selector was constant sprite
+<code>$7A</code> in the captured interval; mirrored animation is a CoCo
+adaptation. Physical CoCo 3 display, GMC listening and reset remain pending;
+emulator evidence is recorded separately in the Phase 6 verification receipt.</p>
+<h2>Interactive startup and playtest regression checks</h2>
+<p>Exercise the actual keyboard path from a cold cartridge boot, through Title
+and Player Ready, before measuring gameplay audio. Earlier controlled gameplay
+fixtures alone did not prove that path. The new XRoar host-key bridge and MAME
+PIA matrix tests keep <code>INPUT_OVERRIDE_EN=0</code> and do not write game RAM.
+Check active music, engine and jump-effect streams and sustained recorded waveform
+energy. XRoar must remain rate limited. The interactive launcher now specifies
+the tested volume/gain and rejects missing verification receipts, mismatched ROM
+hashes, and source files newer than the image.</p>
+<p>The loading routine in the checked source already preserves cartridge audio:
+it changes only PIA2 CA interrupt control, while PIA1 sound selection and PIA2
+master enable retain <code>$FF01=$34</code>, <code>$FF03=$3C</code>, and
+<code>$FF23=$3C</code>. Verify those live values during loading, Title, Ready,
+and gameplay. Both emulator startup captures produced audible audio; the reported
+silent run's exact cause was not established. Physical GMC listening remains pending.</p>
+<p>HUD erasure includes the full authored box footprint. Restore the vertical
+sides even when JUMP OK is blank, and paint the speedometer sides separately
+from its changing digits. Compare every side-tile pixel after blink and speed
+changes on each physical owner, including origins that cross the row wrap.</p>
+<p>PIA1 column PB2, row PA3 is Z, not an alternate Space. Restrict custom driving
+bindings to active gameplay so menu navigation retains its fixed controls.
+Only Space/Enter confirms a Title choice. A direction in later attract scenes
+returns to Title. Real PIA tests cover all three Title choices, Options,
+Keybindings, Credits, and interruptions of Rules, rankings, and driving.</p>
+<p>A fresh MAME 0.220 arcade attract capture reproduces retained SHA-256
+<code>8f90df8dc00a857e7c83b6f19b4cb9610c18f029bc8f7eecb4e8d01c5dd0b303</code>.
+Score-points Rules and the later live-track instructions are separate source
+scenes. Remove the former CoCo galleries from Rules. Live demo prompts reuse
+three unused player poses and the warning save-under slot: each physical owner
+retains its own previous pose for exact background restoration. Sequential
+SPEED / 100+ / JUMP wording is a bounded CoCo presentation adaptation, not a
+claim about the original arcade text or timing. The demo HUD remains copied
+from the unchanged gameplay TMX.</p>
+<p>The playtest-regression build on December 2, 2026 completed with
+<code>wsl bash -c "cd /mnt/e/projects/bump-n-jump &amp;&amp; bash scripts/build.sh game"</code>
+exiting 0. ROM SHA-256 is
+<code>a4ecf4f7a651fe4123549bba4ea698f2b52a04b444898dd8e64530df50bf2d95</code>.
+Both audio modes peak at 26,156 / 26,385 fast CPU cycles for A / B across
+7,322 traced scene frames, 18,173 / 18,982 for active gameplay, and the
+64-sector Course 3 stress samples peak at 23,963 / 24,070. Minimum PSG spacing
+is 8.381 microseconds; post-handoff bank writes and traffic trail bytes are zero.
+Cold double mute, loading, guards, soft reset, MAME with Becker disabled,
+real-keyboard menus and the protected TMX hashes pass. Interactive startup WAVs
+have 17 / 20 audible 100 ms blocks in XRoar and 20 / 20 in MAME, with zero
+clipped samples. These are emulator measurements; physical hardware remains pending.</p>
+<p>The four-bank image is 65,536 bytes, with payload totals of
+15,139 / 15,684 / 15,396 / 12,468 bytes in banks 0 through 3. Every segment ends
+at or below <code>$3DFF</code>; resident/core code occupies 7,880 / 6,959 bytes.
+The current receipt is <code>build/bnj-game/phase6-verification.json</code>.
+Changes remain uncommitted for playtesting.</p>
+<h2 id="cached-hud-candidate">Historical December 2 cached HUD candidate</h2>
+<p>The December 2 cached-strip candidate is an experiment, not a passing
+30 Hz renderer. A 160-frame diagnostic in each audio mode measured stage 0
+at 32,766 / 32,499 cycles on A / B and stage 1 at 28,340 / 29,894.
+The supplied pre-change audit measured stage peaks of 29,514 and 31,570.
+The candidate therefore regresses the overall sampled maximum and records
+missed commits. Do not use the earlier successful scene-only receipt as
+active-gameplay qualification.</p>
+<p>Measured HUD routine maxima are prepare 3,886, values 394 and repaint
+12,092 cycles. Their sum, 16,372, combines separate sampled maxima; it is
+not one simultaneous frame measurement. The supplied prior HUD audit was
+13,938. A cached bitmap is not automatically faster than the existing
+compiled immediate painters: 6809 LDD extended costs six cycles versus
+three for LDD immediate, before stores, register reloads, mapping and
+vacated-span erasure. Preserve this negative result when reviewing another
+cache design rather than assuming RAM availability implies a cycle saving.</p>
+<p>The candidate compiles only used static/dynamic word spans, uses overlapping
+three-page framebuffer aliases while PAR5 holds the strip cache, and patches
+dynamic cells only when their values change. A row crossing an 8 KiB boundary
+must fit entirely inside PAR1–4; moving the framebuffer alias by four pages
+can put a straddling row into low RAM or the cache. Use an overlapping alias
+and test both owners at heads crossing physical row 225. Dirty blink writes
+exclude the vertical border cells. The frame-level silent-audio test poisons
+PAR7 at the actual audio call and requires CORE_PAGE after the normal IRQ
+frame in both audio modes. Physical CoCo 3/GMC display, reset and listening
+remain pending.</p>
+
+<h2 id="hud-balance-followup">Historical cached HUD balance failure</h2>
+<p>The follow-up candidate uses a transfer-ordered cache for dynamic HUD word
+spans. Dirty glyph stores target that packed stream; PULU/PSHS copies up to six
+bytes per burst. Static spans use a bounded register-state search that compares
+stack bursts and indexed stores. A cached binary sector skips unchanged decimal
+conversion and digit checks. The Phase 6 separator starts at the authored blank
+colour, so its blank words need not be painted on every scroll. Vacated-span
+clearing may bridge short blank gaps when this saves pointer moves; all new HUD
+pixels are painted before overlapping player capture.</p>
+<p>Pack compact road layouts by measured size before reserving more RAM. The
+126 current layouts need only two compact pages after removing the twelve fast
+layouts: $02/$03 use 7,128/7,037 bytes. Four fast pages $04-$07 fit below $1E00.
+This reuses the previous six road pages and preserves framebuffer/guard ownership.
+The expanded fast set saves little in the controlled peak fixture, which already
+uses fast layouts at its worst frames.</p>
+<p>Seven-byte sprite save-under bursts can use DP as pixel data while IRQ/FIRQ
+are masked. Use them only when they reduce the burst count, and restore DP=0
+before returning to resident code. Forty player-pose/alignment cases compare
+exact captured-span restoration and the returned DP value. No extra control-state
+RAM is allocated.</p>
+<p>The built candidate SHA-256
+<code>b68e7178e77926e9c811abadc002df69853c0f8e80b4850719f0ca3a107a08ce</code>
+measures STAGE 0=32,178 and STAGE 1=26,990 fast cycles in each audio mode;
+A/B peaks are 32,178/32,073. STAGE 1 has only ten cycles of sampled margin.
+The diagnostic records 26/25 missed commits per 160 frames in audio modes 0/1; it clears
+the miss counter only to continue collecting evidence and is not a pass receipt.
+Frame-boundary measurements did not reproduce the supplied 29,856/24,419 profile.
+The strict Course 3 sweep stops at a missed commit before all 64 sectors, so no
+passing full-course refresh count is established. Keep the two-refresh schedule,
+27,000-cycle ceiling and zero-miss gates unchanged. Physical CoCo 3 display,
+reset and GMC listening remain pending.</p>
+
+<h2 id="dual-road-budget">Option A dual-copy road painting and mirror restores</h2>
+<p>Paint each new road scanline into both physical copies with the 6809's
+S and U stacks, reusing each register load. Compact painters read packed
+tile-cache words and carry the 6809 direct-page register (DP) across the
+scanline group, then restore DP to zero. Fast painters use compiled pixel
+constants for selected layouts. Place compact programs in the free tails of
+the fast pages as well as in dedicated compact pages. Select a retainable
+interval from road colour words shared with the previous ring contents,
+225 world lines ahead. Require explicit source proof at route boundaries.</p>
+<p>The timer status latch can stop the first refresh between road lines.
+For timed scrolls, the first refresh restores old overlays, prepares road
+groups, resolves traffic, HUD values and poses, and services audio before
+painting to the timer cutoff. The draw refresh resumes the saved group,
+line offset and row count on the same BACK owner. It finishes the road,
+repaints the HUD before capturing any overlapping player pixels, draws the
+overlays and publishes at vertical blank. Time individual refreshes and
+consecutive pairs to measure the effect of deferring work.</p>
+<p>Restore traffic, the hazard sign and eligible airborne player poses from
+the opposite road copy. At physical row 225, map the last source page and
+the first source page together. The compiled sparse painter adjusts one
+source advance over the 1,728-byte tail and restores that instruction
+before releasing the interrupt mask. The destination remains linear.
+Player poses that reach the side HUD and the demo prompts use saved pixels.
+The HUD painter selects one of two compiled JUMP poses without repacking
+its digit cache on a blink.</p>
+
+<p>Profile deferred road groups across all eight patterns before allocating
+fast painters. Common-layout counts favour straights, while the slower water
+and narrow-road groups can dominate the second refresh. The assembler still
+uses the same extracted packed pixels for each painter. Keep the conservative
+HUD aperture mapping and compare the merged 18-row repaint with a clean
+repaint on both owners across the strip seam.</p>
+
+<p>After dual road writes, invalidate the cached framebuffer aperture. The HUD
+painter establishes its own mapping, and reseed explicitly maps the first
+copy before clearing its HUD rows. This removes the extra aperture setup on
+the draw refresh while keeping the first and mirrored copies addressable.</p>
+
+<p>A HUD delta is valid while the old and new display origins stay in the
+same linear framebuffer copy. When the head rolls backward across row zero,
+the new display origin moves to the far end of the first copy. A modulo-225
+delta still gives the correct displacement, but applying it from the new
+origin clears the second copy and leaves the old HUD pixels in the first.
+On a wrap, erase the lower HUD at the old origin and use the regular painter
+at the new origin. Retain the old origin in the owner record for the upper
+HUD, which ends by physical row 80. The normal compositor clears it during
+a lighter preparation refresh or before the head drops below row 96,
+after restoring actors and under the road timer.
+Clearing it during the draw refresh overloaded HUD repaint and deferred road
+work: Course 0 measured 28,639 cycles on that refresh despite zero missed
+commits. Isolated HUD callers retain a fallback that clears on lighter road
+work or before the head drops below row 96. Compare all 225 rows of the HUD strip
+over successive publications on both owners. A single post-wrap snapshot can
+miss the stale pixels until later scrolls bring them back into view.</p>
+
+<p>In XRoar, measure each route refresh from dispatch through the publication
+checkpoint. Eight event ticks equal one fast 6809 cycle in this configuration.
+Compare the first eight measured refreshes on each route with instruction
+traces, then measure the remainder with the same event clock. Check every
+overlapping pair as well as each single refresh. Verify the scoped page
+after every refresh, sample owner guards and resident code every 256
+refreshes, and reconcile the route count with the live vertical-blank
+counter. The 16 sweeps measured 64,752 refreshes with zero missed commits.
+Peak work was 26,998 cycles in one refresh and 53,415 in two consecutive
+refreshes (Bump 'n' Jump Option A route verification).</p>
+
+<h2 id="attract-live-overlays">Attract choreography and reversible live-road text</h2>
+<p>Keep control changes, actor centers, sprite top-left coordinates and point
+glyphs distinct. The MAME attract audit supplies four logical traffic slots;
+the frozen galleries additionally use hardware sprite slots. Compile derived
+events rather than commercial program bytes. Consecutive path samples with
+the same fixed-point velocity can share one linear segment when the predicted
+endpoint equals the retained sample exactly. Delta event times reduce ROM
+cost without changing the refresh clock.</p>
+<p>A frozen overlay can use the existing 8-by-7 atlas cells while preserving
+the live road. Journal each touched tile's physical byte offset and its 28
+original bytes in a separate 4 KiB area for each owner. Restore both journals
+before simulation resumes. Map the journal away from destination windows and
+the atlas; do not reuse card clocks or HUD digit caches as pixel storage.
+The 106-update full-strip regression remains independent of this overlay
+test and continues across four ring wraps on each owner.</p>
+<p>Grounded cars and the airborne pose used by the full-route timing fixture
+retain compiled painters. Other jump poses and finish flags can store packed
+pixels in runs with the same transparency mask. Copy opaque interiors as
+words; merge only the partial edge nibbles. The earlier per-byte nibble
+decoder took about 12,500 cycles in the first failing airborne frame,
+which measured 30,671 cycles overall at demo timer 1435. Verify every jump pose and
+pixel alignment against the extracted artwork as well as checking mirror
+restoration. ROM placement must check both total readable bytes and each
+individual compressed stream's fit in one bank. Reserve the measured
+bootstrap size using fixed-width provisional stream operands, then verify
+the final assembled bootstrap against that reservation.</p>
+<p>Mapping the attract event page into PAR4 invalidates the cached framebuffer
+aperture even when no overlay is drawn. The first post-Ready player restore
+previously reused <code>ROW_BASE</code> and wrote saved pixels through PAR4
+into script page <code>$3A</code>. Later, the second gallery consumed those
+damaged commands and recorded wrong physical offsets in journal entries 7-12.
+The journal writes were a symptom, not the first corrupting write. Clear
+<code>ROW_BASE</code> when mapping the event page and when installing the
+overlay windows, so conventional actor restoration remaps its framebuffer.
+Trace the first changed script byte rather than diagnosing only the later
+pixel mismatch. The verifier checks retained script bytes and every journal
+offset at all five both-owner overlay checkpoints.</p>
+<p>The full-strip HUD regression publishes 106 alternating-owner updates,
+including four ring wraps on each owner, speed changes, stopped scrolling,
+and both JUMP blink poses. Each update compares all 225 visible HUD rows.
+Preserve the deferred upper erase origin until preparation clears it after
+actor restoration, on lighter work or before row 96. Use current road-row
+demand to select lighter preparation work: the prior draw has already cleared
+<code>ROAD_DEFERRED</code>. Modulo displacement alone does not erase pixels in the correct
+physical copy.</p>
+<p>Split stationary and scrolling composition by actual work. Moving HUD
+erasure into preparation left a 28,411-cycle draw refresh on Course 0 even
+though preparation peaked at 26,882. The failing refresh streamed zero road
+rows and drew the course-finish flags. When <code>NEW_ROWS=0</code>, paint
+the HUD during preparation as well. The following refresh still captures
+the player after the HUD and captures before drawing any actor. Scrolling
+updates retain preparation-stage erasure and draw-stage HUD painting; their
+road timer budget is not spent on stationary finish work. Measure both work
+stages separately, including zero-row finish animation, rather than assuming
+that the maximum-speed road workload is always the draw-stage maximum.</p>
+<p>The initial 220-interval candidate exceeded the preparation ceiling by
+13 cycles on Course 1 after the stationary HUD split. A 219-interval
+candidate reduced preparation but left Course 7 drawing at 27,097 cycles.
+The final split uses 220 horizontal-blank intervals with a direct dispatch
+to the draw stage and zero stores in the timer epilogue, preserving the
+timer register-write order. Keep both 27,000/54,000-cycle assertions strict;
+record stage maxima instead of qualifying a zero-miss run solely from its
+publication count.</p>
+<p>Do not visit a capture pass that saves no pixels. Phase 6 traffic and the
+hazard use the opposite pristine road copy; airborne player poses 14–20
+also use it when their left edge is at or before x=208. Return immediately
+from capture for that same eligibility test. Other poses retain the ordinary
+save-under path. This removes setup and traversal overhead while preserving
+HUD-before-capture and capture-before-draw ordering.</p>
+<p>Preserve the arcade font's seven ink rows by removing only its blank top
+margin. Nearest-neighbor scaling dropped a different interior row depending on
+the card's position, including source row 4 of E in the Title menu. The atlas
+builder separately dropped source row 3 from dynamic and live-road glyphs.
+Source row numbers start at zero.
+The former pixel checks replayed the generated card and atlas bytes, so they
+accepted the same missing rows. Compare the displayed glyph cells on both
+physical owners directly with the Tiled character sheets and the extracted
+arcade index sheet, alongside the whole-card, live script and journal checks.</p>
+<p>The inherited 160-refresh stress fixture exercises jump poses beyond the
+pose held by the route sweeps. On course 0, owner B's draw at refresh 110
+(world <code>$FD26</code>, jump count 28, pose <code>$39</code>) took 28,015 fast cycles in both audio
+modes. All 18 road rows had finished in preparation. The active HUD repaint,
+rivals, popup and hazard shared the draw with an approximately 8,100-cycle
+player painter. Encode the width and transparency choice in each run's signed
+dispatch offset. A run enters a shared routine at the appropriate length and
+copies complete words or merges edge nibbles without a per-word loop counter.
+The same draw fell to 25,154 cycles. The inherited fixture peaks at 26,203
+cycles for one refresh and 51,131 for a pair, with zero missed commits in each
+audio mode. The 220-interval gameplay and 212-interval attract deadlines remain
+in use (Bump 'n' Jump Option A route timing).</p>
+<p>Attract choreography must preserve contact discontinuities. Sixteen-refresh
+enemy samples interpolated across the bump reversal, hiding the contact in
+all three point demonstrations. Retain two-refresh samples there. A frozen
+double-buffered scene also needs an ownership policy: painting both owners
+does not make their road origins identical. Publish the completed selected
+owner once and hold it while the other journal is prepared. Merge zero
+nibbles in live-road overlays with the saved road instead of copying black.</p>
+<p>Replay source-space player and traffic coordinates with the source road
+cursor. Independently integrating speed and selecting native retry origins
+drifts away from the source track. Delta-encoded derived player/road samples
+use page <code>$26</code>; native gameplay remains independent. Physical
+page <code>$38</code> remains permanent low RAM and must not receive a replay
+stream during boot. Source steps
+above nine rows are split across compositions while holding the source clock,
+preserving the eighteen-row owner transaction bound. Retry discontinuities
+rebuild both owners at the resumed source origin with the source clock held.</p>
+<p>Qualify replay data against both boot and runtime page ownership. The first
+candidate placed it at <code>$38</code>, overwriting fixed PAR0 low RAM; the
+verified allocation uses <code>$26</code>, outside the reserved sprite pages.
+Indivisible compressed streams also need an exact bank fit, not just enough
+total space. Joining the two compact road pages and grouping the HUD cache
+with the engine saves 397 compressed bytes relative to the failed candidate.
+The 14-stream image leaves 501 readable ROM bytes and 24 KiB RAM free.</p>
+<p>Live-road pixel probes must add the streamer's sixteen-row viewport crop
+to the raw <code>OWNER_WORLD</code> cursor before looking up source pixels.
+Using the raw cursor directly accepted uniform road but failed at a terrain
+boundary during the attract jump instruction; retain independent source-row
+checks with the same coordinate conversion as the native viewport. Exclude
+authored instruction cells from bare-road probes while the overlay is painted;
+their merged ink and underlying road journal have separate pixel checks.</p>
+<p>Install both source player coordinates before starting a replay retry refill.
+Restoring only the source road cursor leaves the completed owners displaying
+the pre-retry player until the next simulation update, breaking the paired
+sample at the first visible refresh after blackout.</p>
+<p>Clear the replay catch-up marker when starting that refill. The source
+clock stays held through the final retry draw, and the next simulation draw
+advances to the following two-refresh sample. Retaining an already-applied
+marker skips that sample's delta and leaves player and road one sample behind.</p>
+<p>Demo replay supplies an absolute world cursor; the compositor must subtract
+that cursor from the selected owner's recorded world instead of integrating
+the current and previous scroll deltas. A frozen-owner hold invalidates that
+alternating-owner history. The old path produced 377 upward publications in
+the complete XRoar demo, including a seven-row reversal at the jump instruction,
+and 173 mismatching pristine terrain bytes beneath vehicle footprints. Both
+owners now finish at the frozen absolute cursor before text journals start.
+Bit 7 of <code>P6_DEMO_PAINT</code> holds simulation during those synchronization
+draws; normal gameplay retains its existing delta integration.</p>
+<p>Use a separate demo compositor entry rather than adding a mode branch to
+normal preparation. The first candidate added ten cycles there and pushed
+Course 1 owner B to 27,008 cycles, above the 27,000-cycle gate. Duplicating the
+small owner/sequence setup keeps that branch outside regular gameplay while
+retaining the absolute replay cursor and the resident code budget.</p>
+<p>The demo regression stops at <code>vbord_offset_written</code> to capture the
+actual value stored to GIME, then checks the published owner world and head on
+every refresh, including text removal and resumed driving. Retry refills are
+explicit origin resets. Actor checks use the cursor captured during preparation,
+because post-draw simulation already contains the following replay sample.
+Three pristine framebuffer probes beneath each vehicle are compared with source
+road raster bytes, including opaque sprite locations, on every driving
+publication, including the first completed retry draw. Grounded, unbumped
+centers also use the original collision masks; audited bump contacts, airborne
+and wreck poses still receive raster checks. Incoming driving traffic activates
+at source Y=32: the CoCo crop guard hides the source Y=24/26 shoulder ingress
+before the complete vehicle enters the visible road. This visibility gate is
+a CoCo adaptation; source player coordinates and bump trajectories are retained.</p>
+<p>Physical CoCo 3 display, reset and GMC listening remain pending.</p>
+</main></body></html>

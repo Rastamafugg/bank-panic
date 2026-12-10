@@ -1,0 +1,40 @@
+{
+  "id": 22,
+  "name": "dollar tally / door-marker animation effect",
+  "duration_frames": 16,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 65,
+  "events": "cue-16/events.tsv.gz",
+  "sha256": "3f4978e2bd8df81c24210df5b204b2901b2b8eeee524fba41dd06e0150c376f0",
+  "uncompressed_sha256": "51b7c1759c26851960192e3d48914d2451e17be42b89ded77b722e2902b1aa44",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    2
+  ],
+  "active_channels": [
+    {
+      "chip": 2,
+      "channel": "tone1"
+    },
+    {
+      "chip": 2,
+      "channel": "tone2"
+    },
+    {
+      "chip": 2,
+      "channel": "noise"
+    }
+  ],
+  "peak_active_tones": 2,
+  "peak_active_noise": 1,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    0,
+    0,
+    3
+  ],
+  "cue_write_count": 23,
+  "debugger_frame_origin": 4600,
+  "cpu_cycle_origin": 194348275
+}

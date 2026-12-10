@@ -1,0 +1,40 @@
+{
+  "id": 11,
+  "name": "explosion layer on chip 2 (alias of 0C)",
+  "duration_frames": 106,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 79,
+  "events": "cue-0b/events.tsv.gz",
+  "sha256": "98e2d3b1b1d02c89d3f84377aea31e38041bbd889d6e4db289bda6f73d8aaa14",
+  "uncompressed_sha256": "dbd9f5a97b232551aef1ac27bb5b38e2ddfd2ba9b82257489c63aa938f77423f",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    2
+  ],
+  "active_channels": [
+    {
+      "chip": 2,
+      "channel": "tone0"
+    },
+    {
+      "chip": 2,
+      "channel": "tone1"
+    },
+    {
+      "chip": 2,
+      "channel": "noise"
+    }
+  ],
+  "peak_active_tones": 2,
+  "peak_active_noise": 1,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    0,
+    0,
+    3
+  ],
+  "cue_write_count": 37,
+  "debugger_frame_origin": 3861,
+  "cpu_cycle_origin": 163132922
+}

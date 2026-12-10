@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arcade gameplay and attract reference | Bank Panic</title>
+  <link rel="stylesheet" href="shared/css/wiki.css">
+</head>
+<body class="wiki-shell">
+  <nav class="wiki-nav" aria-label="Project wiki"><a href="index.html">Wiki</a> · <a href="coco-layouts.html">CoCo layouts</a> · <a href="memory-map.html">Memory map</a> · <a href="roadmap.html">Roadmap</a> · <a href="extraction.html">Extraction</a> · <a href="lessons.html">Lessons</a></nav>
+  <main class="wiki-main">
+    <header class="wiki-header"><h1>Arcade gameplay and attract reference</h1></header>
+<p>Bank Panic uses a circular hallway with customers, hat-stack visitors and robbers. A player scrolls the hallway and acts on one of three visible door positions. The rules below describe recorded arcade behavior and guide the native 6809 Bank Panic port for a 512 KiB CoCo 3 and four-bank, 64 KiB GMC. The planned compiler uses the extracted tilesets, CoCo TMX layouts and disassembled Z80 attract, demo and gameplay tables, with mechanics and timing grounded in the linked evidence. <a href="../assets/arcade/mechanics-reference.json">Mechanics reference</a> · <a href="roadmap.html">Target roadmap</a></p>
+  <h2 id="attract-audit">Attract audit</h2>
+  <p>Title setup starts at refreshes 163, 9,234 and 18,305. Each complete title-to-title interval takes 9,071 refreshes, or 148.62 seconds at 61.034091 Hz. The measured cycle excludes boot self-test. Code dispatch markers below bracket groups of scenes. <a href="../assets/arcade/attract-audit.json">Attract audit</a></p>
+  <p>title/logo animation → level select and bonus-life thresholds → sheriff ready introduction → GAME START round 01 → demo hallway life 1 → life lost → GAME START two lives → demo hallway life 2 → life lost → GAME START one life → demo hallway life 3 → life lost → GAME OVER → title/logo animation.</p>
+  <table class="wiki-table">
+  <thead><tr><th scope="col">Dispatch marker</th><th scope="col">First cycle refreshes</th><th scope="col">Refresh count</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">title-setup</th><td>163–626</td><td>464</td></tr>
+    <tr><th scope="row">level-select</th><td>627–1,028</td><td>402</td></tr>
+    <tr><th scope="row">round-start-setup</th><td>1,029–3,220</td><td>2,192</td></tr>
+    <tr><th scope="row">life-lost-variant-0632</th><td>3,221–3,589</td><td>369</td></tr>
+    <tr><th scope="row">life-restart-setup</th><td>3,590–6,824</td><td>3,235</td></tr>
+    <tr><th scope="row">life-lost-variant-0615</th><td>6,825–7,057</td><td>233</td></tr>
+    <tr><th scope="row">life-restart-setup</th><td>7,058–8,588</td><td>1,531</td></tr>
+    <tr><th scope="row">life-lost-variant-0632</th><td>8,589–8,957</td><td>369</td></tr>
+    <tr><th scope="row">last-life-game-over</th><td>8,958–9,233</td><td>276</td></tr>
+  </tbody>
+</table>
+  <p>The audit records ROM demo input scripts, normalized input transitions and raw door-phase transitions. Some phases lack confirmed semantic names. The scene durations repeat within the capture. Visitor timing can vary with the Z80 random seed. The Demo Sounds switch uses DSW1 mask <code>$40</code> and controls sound enable at <code>$E001</code> bit 4. From refreshes 200 to 4,000, the audit counted 6,946 PSG writes with Demo Sounds on and zero with it off.</p>
+  <h2 id="hallway">Hallway and visitor observations</h2>
+  <p>The arcade reference models 12 doors on a closed loop, at 72 pixels per door, with three visible positions and two-pixel scroll steps. The stitched reference is 108×28 tiles, or 864×224 pixels. Its map anchors record the logical slots independently of the visible positions. <a href="coco-layouts.html#screens">Hallway inventory</a> · <a href="../assets/arcade/mechanics-reference.json">Hallway derivation</a></p>
+  <p>Family, behavior subtype and visual variant are separate fields. The decoded families cover depositing customers, hat-stack visitors and robbers. The robber records contain eight behavior IDs, 0–7, spanning ordinary, special, two-hit and stage-dependent vulnerabilities. The source records difficulty-dependent animation delays and distinguishes those delays from the actual input-to-impact window. Green, red and blue are visual labels with incomplete mappings. <a href="../assets/arcade/mechanics-reference.json">Visitor taxonomy</a></p>
+  <p>The arcade distinguishes a timed draw from an unfair shot. An active robber's special condition can cause an unfair judgment and life loss. The decode also identifies a separate removal exception. A customer hit leads to life loss. A miss at an empty door has no identified score deduction. A matching bomb can be hit through the empty-door path. <a href="../assets/arcade/mechanics-reference.json">Reaction and penalties</a></p>
+  <h2 id="progression">Scoring, hazards and progression</h2>
+  <p>The arcade distinguishes total deposits from the number of distinct doors with a deposit. Filling all 12 triggers the round-clear path. The decoded tally adds tiered deposit points, a qualified average-reaction award, and 100 points per remaining time-bar unit. The current evidence includes an injected tally and static decode. A fresh natural round clear has yet to be captured. <a href="../assets/arcade/mechanics-reference.json">Round rules and tally evidence</a></p>
+  <p>The source identifies a bomb spawn gate tied to door progression and robber outcome thresholds. The fuse has a nominal duration of 990 update calls, and the decode records a 100-point award for hitting the bomb. The natural bomb snapshot shows a live bomb. A controlled fuse-to-expiry measurement remains open. The EXTRA completion path tallies 20,000 points, adds one life and advances the round. <a href="../assets/arcade/mechanics-reference.json">Bomb and EXTRA evidence</a> · <a href="extraction.html#screens">Screen inventory</a></p>
+  <p>The extra-life threshold selector uses arcade DIP mask <code>$10</code>. The decoded rankings have ten entries. Initials entry cycles characters with left or right and confirms with a shoot button. The countdown starts at 30 and decrements once every 60 refreshes. <a href="../assets/arcade/mechanics-reference.json">Scoring and high-score decode</a></p>
+  <table class="wiki-table">
+  <thead><tr><th scope="col">DIP bit 4 selection</th><th scope="col">Extra-life thresholds (points)</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Default</th><td>70,000, 200,000, 500,000, 900,000, 1,500,000, 2,000,000</td></tr>
+    <tr><th scope="row">Alternate</th><td>100,000, 400,000, 800,000, 1,200,000, 2,000,000, 3,000,000</td></tr>
+  </tbody>
+</table>
+  <h2 id="controls">Authored control and menu references</h2>
+  <p>The CoCo keybind layout assigns the arrow keys to left and right, <kbd>A</kbd>, <kbd>S</kbd> and <kbd>D</kbd> to left, center and right slot actions, <kbd>Enter</kbd> to Start, and <kbd>Esc</kbd> to Pause/Menu. The Options layout exposes difficulty, starting lives, bonus-life choice, start level, demo sounds, GMC audio mix and keyboard/joystick selection. The Keybinds layout displays the assignments. Credits has its own menu entry and screen. Joystick button routing, binding edits, runtime setting behavior and return transitions remain implementation decisions. <a href="coco-layouts.html#screens">Authored screen inventory</a></p>
+  <h2 id="open-verification">Open reference verification</h2>
+  <ul><li>Exact green/red/blue and community variant names mapped to every behavioral subtype and palette.</li><li>Frame-accurate impact/input windows, all special vulnerability stages and unfair exemptions under live play.</li><li>All spawn threshold tables and complete special visitor schedule grammar.</li><li>Every distinct transition frame and visual variant; the existing screen manifest remains representative.</li>
+    <li>Fuse-to-expiry timing during live play and behavior if the last decoded bomb threshold is reached.</li>
+    <li>Natural round-clear capture and meanings of ranking record bytes 14 and 15.</li>
+  </ul>
+  <p><a href="../assets/arcade/mechanics-reference.json">Evidence and unresolved list</a></p>
+    <footer class="wiki-footer"><a href="lessons.html">Shared lessons</a> · <a href="release/reference/index.html">Hardware and assembly reference</a> · <a href="../README.md">README</a></footer>
+  </main>
+</body>
+</html>

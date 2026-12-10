@@ -1,0 +1,428 @@
+{
+  "schema": "bankp-screens-v1",
+  "driver": "bankp",
+  "mame_version": "0.220",
+  "viewport": [
+    24,
+    16,
+    248,
+    240
+  ],
+  "dimensions": [
+    224,
+    224
+  ],
+  "coverage_status": "partial; see mechanics-reference.json unresolved",
+  "screens": [
+    {
+      "name": "attract-title",
+      "run": "attract",
+      "frame": 480,
+      "role": "Title/logo with SEGA and money bag",
+      "tilemap": "attract-title.json",
+      "reference": "attract-title-mame.png",
+      "injected": false,
+      "png_distinct_colors": 9
+    },
+    {
+      "name": "attract-level-select",
+      "run": "attract",
+      "frame": 840,
+      "role": "Levels 1/3/6, selection bonuses and extra-life thresholds",
+      "tilemap": "attract-level-select.json",
+      "reference": "attract-level-select-mame.png",
+      "injected": false,
+      "png_distinct_colors": 10
+    },
+    {
+      "name": "attract-player-ready",
+      "run": "attract",
+      "frame": 1200,
+      "role": "Sheriff introduction before demo",
+      "tilemap": "attract-player-ready.json",
+      "reference": "attract-player-ready-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "attract-game-start",
+      "run": "attract",
+      "frame": 1320,
+      "role": "GAME START, round 01, lives and next extra point",
+      "tilemap": "attract-game-start.json",
+      "reference": "attract-game-start-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "attract-hallway",
+      "run": "attract",
+      "frame": 1560,
+      "role": "Active three-door hallway and all twelve HUD door indicators",
+      "tilemap": "attract-hallway.json",
+      "reference": "attract-hallway-mame.png",
+      "injected": false,
+      "png_distinct_colors": 12
+    },
+    {
+      "name": "attract-unfair",
+      "run": "attract",
+      "frame": 2640,
+      "role": "UNFAIR judgment on a robber",
+      "tilemap": "attract-unfair.json",
+      "reference": "attract-unfair-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "attract-life-lost",
+      "run": "attract",
+      "frame": 3360,
+      "role": "Sheriff covered by hat stack after life loss",
+      "tilemap": "attract-life-lost.json",
+      "reference": "attract-life-lost-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "attract-game-start-two-lives",
+      "run": "attract",
+      "frame": 3720,
+      "role": "Round restart with two lives",
+      "tilemap": "attract-game-start-two-lives.json",
+      "reference": "attract-game-start-two-lives-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "attract-bonus-hat-boy",
+      "run": "attract",
+      "frame": 4800,
+      "role": "BONUS 400 and hat-stack visitor",
+      "tilemap": "attract-bonus-hat-boy.json",
+      "reference": "attract-bonus-hat-boy-mame.png",
+      "injected": false,
+      "png_distinct_colors": 14
+    },
+    {
+      "name": "attract-hat-stack",
+      "run": "attract",
+      "frame": 6600,
+      "role": "Hat stack at door 10",
+      "tilemap": "attract-hat-stack.json",
+      "reference": "attract-hat-stack-mame.png",
+      "injected": false,
+      "png_distinct_colors": 12
+    },
+    {
+      "name": "attract-customer-and-robber",
+      "run": "attract",
+      "frame": 7680,
+      "role": "Two open adjacent doors, customer and green robber",
+      "tilemap": "attract-customer-and-robber.json",
+      "reference": "attract-customer-and-robber-mame.png",
+      "injected": false,
+      "png_distinct_colors": 14
+    },
+    {
+      "name": "attract-game-over",
+      "run": "attract",
+      "frame": 9000,
+      "role": "GAME OVER after three demo lives",
+      "tilemap": "attract-game-over.json",
+      "reference": "attract-game-over-mame.png",
+      "injected": false,
+      "png_distinct_colors": 5
+    },
+    {
+      "name": "credit-push-start",
+      "run": "credit",
+      "frame": 300,
+      "role": "Credited PUSH START screen",
+      "tilemap": "credit-push-start.json",
+      "reference": "credit-push-start-mame.png",
+      "injected": false,
+      "png_distinct_colors": 6
+    },
+    {
+      "name": "level-select",
+      "run": "idle",
+      "frame": 390,
+      "role": "Credited level selection",
+      "tilemap": "level-select.json",
+      "reference": "level-select-mame.png",
+      "injected": false,
+      "png_distinct_colors": 10
+    },
+    {
+      "name": "player-ready",
+      "run": "idle",
+      "frame": 750,
+      "role": "Credited sheriff introduction",
+      "tilemap": "player-ready.json",
+      "reference": "player-ready-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "game-start",
+      "run": "idle",
+      "frame": 1110,
+      "role": "Credited round 01 game-start card",
+      "tilemap": "game-start.json",
+      "reference": "game-start-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "hallway",
+      "run": "idle",
+      "frame": 1470,
+      "role": "Credited active hallway",
+      "tilemap": "hallway.json",
+      "reference": "hallway-mame.png",
+      "injected": false,
+      "png_distinct_colors": 12
+    },
+    {
+      "name": "customer-deposit",
+      "run": "idle",
+      "frame": 1830,
+      "role": "Customer with deposit",
+      "tilemap": "customer-deposit.json",
+      "reference": "customer-deposit-mame.png",
+      "injected": false,
+      "png_distinct_colors": 14
+    },
+    {
+      "name": "red-robber",
+      "run": "idle",
+      "frame": 2550,
+      "role": "Red robber with reaction-time display",
+      "tilemap": "red-robber.json",
+      "reference": "red-robber-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "player-hit",
+      "run": "idle",
+      "frame": 2910,
+      "role": "Life lost, sheriff and hats",
+      "tilemap": "player-hit.json",
+      "reference": "player-hit-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "green-robber",
+      "run": "idle",
+      "frame": 4410,
+      "role": "Green visitor and BONUS 1000 display",
+      "tilemap": "green-robber.json",
+      "reference": "green-robber-mame.png",
+      "injected": false,
+      "png_distinct_colors": 14
+    },
+    {
+      "name": "blue-visitor",
+      "run": "idle",
+      "frame": 4530,
+      "role": "Blue visitor carrying money bags",
+      "tilemap": "blue-visitor.json",
+      "reference": "blue-visitor-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "hat-boy",
+      "run": "idle",
+      "frame": 5430,
+      "role": "Numbered visitor, hat-boy classification unverified",
+      "tilemap": "hat-boy.json",
+      "reference": "hat-boy-mame.png",
+      "injected": false,
+      "png_distinct_colors": 14
+    },
+    {
+      "name": "game-over",
+      "run": "idle",
+      "frame": 9090,
+      "role": "Credited GAME OVER message",
+      "tilemap": "game-over.json",
+      "reference": "game-over-mame.png",
+      "injected": false,
+      "png_distinct_colors": 5
+    },
+    {
+      "name": "initials-entry",
+      "run": "idle",
+      "frame": 9390,
+      "role": "BEST SCORE ten-row table with active TIME countdown",
+      "tilemap": "initials-entry.json",
+      "reference": "initials-entry-mame.png",
+      "injected": false,
+      "png_distinct_colors": 6
+    },
+    {
+      "name": "high-score-table",
+      "run": "idle",
+      "frame": 11220,
+      "role": "BEST SCORE after initials countdown",
+      "tilemap": "high-score-table.json",
+      "reference": "high-score-table-mame.png",
+      "injected": false,
+      "png_distinct_colors": 6
+    },
+    {
+      "name": "round-clear-doors",
+      "run": "clear",
+      "frame": 2055,
+      "role": "Round completion animation at all three visible doors",
+      "tilemap": "round-clear-doors.json",
+      "reference": "round-clear-doors-mame.png",
+      "injected": true,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "round-clear-bonus-tally",
+      "run": "clear",
+      "frame": 2295,
+      "role": "DOLLARS 600PTS and BONUS counting",
+      "tilemap": "round-clear-bonus-tally.json",
+      "reference": "round-clear-bonus-tally-mame.png",
+      "injected": true,
+      "png_distinct_colors": 12
+    },
+    {
+      "name": "round-clear-bonus-total",
+      "run": "clear",
+      "frame": 2535,
+      "role": "Completed round bonus tally",
+      "tilemap": "round-clear-bonus-total.json",
+      "reference": "round-clear-bonus-total-mame.png",
+      "injected": true,
+      "png_distinct_colors": 12
+    },
+    {
+      "name": "round-two-start",
+      "run": "clear",
+      "frame": 2655,
+      "role": "GAME START round 02",
+      "tilemap": "round-two-start.json",
+      "reference": "round-two-start-mame.png",
+      "injected": true,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "extra-completion",
+      "run": "extra",
+      "frame": 2055,
+      "role": "CONGRATULATION EXTRA BY 1 PLAY PRESENT",
+      "tilemap": "extra-completion.json",
+      "reference": "extra-completion-mame.png",
+      "injected": true,
+      "png_distinct_colors": 10
+    },
+    {
+      "name": "extra-bonus-tally",
+      "run": "extra",
+      "frame": 2175,
+      "role": "EXTRA 20000-point award counting down",
+      "tilemap": "extra-bonus-tally.json",
+      "reference": "extra-bonus-tally-mame.png",
+      "injected": true,
+      "png_distinct_colors": 11
+    },
+    {
+      "name": "extra-bonus-finish",
+      "run": "extra",
+      "frame": 2535,
+      "role": "EXTRA tally near completion",
+      "tilemap": "extra-bonus-finish.json",
+      "reference": "extra-bonus-finish-mame.png",
+      "injected": true,
+      "png_distinct_colors": 11
+    },
+    {
+      "name": "extra-four-lives",
+      "run": "extra",
+      "frame": 2655,
+      "role": "Following round starts with four lives",
+      "tilemap": "extra-four-lives.json",
+      "reference": "extra-four-lives-mame.png",
+      "injected": true,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "level-six-select",
+      "run": "level6",
+      "frame": 300,
+      "role": "Natural button 3 selects level 6",
+      "tilemap": "level-six-select.json",
+      "reference": "level-six-select-mame.png",
+      "injected": false,
+      "png_distinct_colors": 10
+    },
+    {
+      "name": "level-six-start",
+      "run": "level6",
+      "frame": 840,
+      "role": "GAME START round 06",
+      "tilemap": "level-six-start.json",
+      "reference": "level-six-start-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "level-six-two-visitors",
+      "run": "level6",
+      "frame": 1920,
+      "role": "Adjacent blue and red visitors",
+      "tilemap": "level-six-two-visitors.json",
+      "reference": "level-six-two-visitors-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "level-six-initials",
+      "run": "level6",
+      "frame": 5970,
+      "role": "BEST SCORE at level 6",
+      "tilemap": "level-six-initials.json",
+      "reference": "level-six-initials-mame.png",
+      "injected": false,
+      "png_distinct_colors": 6
+    },
+    {
+      "name": "scroll-wrap",
+      "run": "play",
+      "frame": 1710,
+      "role": "Hallway movement through doors 10, 11 and 12",
+      "tilemap": "scroll-wrap.json",
+      "reference": "scroll-wrap-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "time-expired",
+      "run": "play",
+      "frame": 8430,
+      "role": "EXTRA TIME depleted",
+      "tilemap": "time-expired.json",
+      "reference": "time-expired-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    },
+    {
+      "name": "bomb-door",
+      "run": "attract",
+      "frame": 6362,
+      "role": "Bomb scene at displayed door 11; hallway overlay and hat visitor at door 10",
+      "tilemap": "bomb-door.json",
+      "reference": "bomb-door-mame.png",
+      "injected": false,
+      "png_distinct_colors": 13
+    }
+  ]
+}

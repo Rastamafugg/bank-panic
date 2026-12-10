@@ -1,0 +1,243 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="32" height="24" tilewidth="8" tileheight="8" infinite="0" backgroundcolor="#000000" nextlayerid="4" nextobjectid="21">
+  <properties>
+    <property name="schema_version" type="string" value="retro-design-v1" />
+    <property name="screen-role" type="string" value="Loading and ZX0 unpack" />
+    <property name="hardware_width" type="int" value="256" />
+    <property name="hardware_height" type="int" value="192" />
+    <property name="display_mode" type="string" value="256x192x16 RGB" />
+    <property name="bits_per_pixel" type="int" value="4" />
+    <property name="bytes_per_scanline" type="int" value="128" />
+    <property name="framebuffer_bytes" type="int" value="24576" />
+    <property name="framebuffer_mmu_pages" type="int" value="3" />
+    <property name="content_width" type="int" value="256" />
+    <property name="content_height" type="int" value="192" />
+    <property name="black_bottom_scanlines" type="int" value="0" />
+    <property name="gime_palette" type="string" value="00,30,22,06,26,0E,20,34,09,12,02,24,36,2E,04,3F" />
+    <property name="palette_source" type="string" value="assets/coco/palettes/bankp-gime-palette.json" />
+    <property name="design_source" type="string" value="Bank Panic extracted ROM tiles" />
+    <property name="design_status" type="string" value="authored port layout; runtime implementation separate" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/coco-gfx1.tsx" />
+  <tileset firstgid="32769" source="../tilesets/coco-gfx1-opaque.tsx" />
+  <tileset firstgid="65537" source="../tilesets/coco-gfx2.tsx" />
+  <tileset firstgid="98305" source="../tilesets/coco-gfx2-opaque.tsx" />
+  <layer id="1" name="Loading Labels" width="32" height="24" offsetx="0">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,67395,67394,67407,67404,67392,67409,67394,67407,67402,67396,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,73540,73552,73540,73552,73536,73524,73536,73536,73555,73544,73539,73536,73522,73527,73536,73540,73552,73549,73552,73555,73556,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,73549,73552,73538,73541,73546,73551,73544,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,73563,73561,73521,73536,73558,73551,73553,73538,73540,73548,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,73553,73549,73542,73538,73556,73542,73536,73560,73538,73546,73557,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="2" name="Progress Indicator" width="32" height="24" offsetx="0">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,67377,67377,67377,67377,67377,67377,72864,72864,72864,72864,72864,72864,72864,72864,72864,72864,72864,72864,72864,72864,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Progress Animation">
+    <object id="1" name="progress-00" x="48" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="5" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="2" name="progress-01" x="56" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="10" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="3" name="progress-02" x="64" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="15" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="4" name="progress-03" x="72" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="20" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="5" name="progress-04" x="80" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="25" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="6" name="progress-05" x="88" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="30" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="7" name="progress-06" x="96" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="35" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="8" name="progress-07" x="104" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="40" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="9" name="progress-08" x="112" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="45" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="10" name="progress-09" x="120" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="50" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="11" name="progress-10" x="128" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="55" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="12" name="progress-11" x="136" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="60" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="13" name="progress-12" x="144" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="65" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="14" name="progress-13" x="152" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="70" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="15" name="progress-14" x="160" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="75" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="16" name="progress-15" x="168" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="80" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="17" name="progress-16" x="176" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="85" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="18" name="progress-17" x="184" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="90" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="19" name="progress-18" x="192" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="95" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+    <object id="20" name="progress-19" x="200" y="136" width="8" height="8">
+      <properties>
+        <property name="progress_threshold" type="int" value="100" />
+        <property name="animation_period_frames" type="int" value="8" />
+        <property name="empty_gid" type="int" value="89920" />
+        <property name="filled_gid" type="int" value="67377" />
+      </properties>
+    </object>
+  </objectgroup>
+</map>

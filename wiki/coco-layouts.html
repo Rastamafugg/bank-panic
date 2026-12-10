@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoCo 3 layouts and Tiled contract | Bank Panic</title>
+  <link rel="stylesheet" href="shared/css/wiki.css">
+</head>
+<body class="wiki-shell">
+  <nav class="wiki-nav" aria-label="Project wiki"><a href="index.html">Wiki</a> · <a href="game-design.html">Game design</a> · <a href="memory-map.html">Memory map</a> · <a href="roadmap.html">Roadmap</a> · <a href="extraction.html">Extraction</a> · <a href="lessons.html">Lessons</a></nav>
+  <main class="wiki-main">
+    <header class="wiki-header"><h1>CoCo 3 layouts and Tiled contract</h1></header>
+<p>The display profile uses the CoCo 3 GIME video and memory controller in 256×225 RGB mode with 16 indexed colors. At four bits per pixel, two pixels fit in a byte and a row uses 128 bytes. The editable grid is 32×28 at 8×8 pixels per tile. Its 224 content rows leave a black scanline at the bottom. The 28×28 arcade viewport begins at (16, 0), leaving 16 pixels on each side with zero cropping. The loading screen uses a separate 256×192 RGB mode and 32×24 content grid. <a href="../assets/coco/screens/coco-screens-manifest.json">Screen manifest</a> · <a href="memory-map.html#framebuffers">Buffer sizing</a></p>
+  <h2 id="palette">GIME RGB palette</h2>
+  <p>The palette maps each active arcade color index to a distinct GIME code. GIME encodes two bits per RGB channel. The four preview intensity levels are 0, 85, 170 and 255. The authored mapping preserves distinctions between wood and red shades that independent channel rounding would merge. <a href="../assets/coco/palettes/bankp-gime-palette.json">Palette source</a> · <a href="../assets/arcade/gfx/palette.json">Arcade palette decode</a></p>
+  <table class="wiki-table">
+  <thead><tr><th scope="col">Index</th><th scope="col">Arcade RGB</th><th scope="col">GIME code</th><th scope="col">CoCo RGB</th><th scope="col">Role</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>0, 0, 0</td><td><code>$00</code></td><td>0, 0, 0</td><td>black</td></tr>
+    <tr><th scope="row">1</th><td>151, 104, 0</td><td><code>$30</code></td><td>170, 170, 0</td><td>golden wood</td></tr>
+    <tr><th scope="row">2</th><td>151, 71, 0</td><td><code>$22</code></td><td>170, 85, 0</td><td>warm wood</td></tr>
+    <tr><th scope="row">3</th><td>71, 33, 0</td><td><code>$06</code></td><td>85, 85, 0</td><td>dark wood</td></tr>
+    <tr><th scope="row">4</th><td>255, 104, 0</td><td><code>$26</code></td><td>255, 85, 0</td><td>orange</td></tr>
+    <tr><th scope="row">5</th><td>104, 104, 151</td><td><code>$0E</code></td><td>85, 85, 170</td><td>blue gray</td></tr>
+    <tr><th scope="row">6</th><td>104, 0, 0</td><td><code>$20</code></td><td>170, 0, 0</td><td>dark red</td></tr>
+    <tr><th scope="row">7</th><td>255, 184, 0</td><td><code>$34</code></td><td>255, 170, 0</td><td>amber</td></tr>
+    <tr><th scope="row">8</th><td>0, 0, 222</td><td><code>$09</code></td><td>0, 0, 255</td><td>blue</td></tr>
+    <tr><th scope="row">9</th><td>0, 222, 0</td><td><code>$12</code></td><td>0, 255, 0</td><td>bright green</td></tr>
+    <tr><th scope="row">10</th><td>0, 104, 0</td><td><code>$02</code></td><td>0, 85, 0</td><td>dark green</td></tr>
+    <tr><th scope="row">11</th><td>255, 0, 0</td><td><code>$24</code></td><td>255, 0, 0</td><td>red</td></tr>
+    <tr><th scope="row">12</th><td>255, 255, 0</td><td><code>$36</code></td><td>255, 255, 0</td><td>yellow</td></tr>
+    <tr><th scope="row">13</th><td>255, 104, 151</td><td><code>$2E</code></td><td>255, 85, 170</td><td>salmon</td></tr>
+    <tr><th scope="row">14</th><td>33, 0, 0</td><td><code>$04</code></td><td>85, 0, 0</td><td>deep red brown</td></tr>
+    <tr><th scope="row">15</th><td>255, 255, 222</td><td><code>$3F</code></td><td>255, 255, 255</td><td>cream white</td></tr>
+  </tbody>
+</table>
+  <h2 id="screens">Screen and hallway inventory</h2>
+  <p>The manifest lists 18 screen layouts and one CoCo hallway map. The loop and its arcade counterpart use a 108×28 grid, or 864×224 pixels. The CoCo loop uses <code>Viewport &amp; Wrap</code> for its wrap anchors. Individual centered screens use <code>Viewport Window</code> for the reference rectangle. <a href="../tiled/hallway/bank-hallway-loop.tmx">Arcade hallway map</a> · <a href="../assets/coco/screens/coco-screens-manifest.json">CoCo manifest</a></p>
+  <table class="wiki-table">
+  <thead><tr><th scope="col">Map</th><th scope="col">Role</th><th scope="col">Tile layers in order</th><th scope="col">Object layers</th><th scope="col">Preview</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><a href="../tiled/screens/coco-attract-demo.tmx">coco-attract-demo</a></th><td>Recorded attract demonstration</td><td>Cabinet Border, gfx1 opaque, gfx2 transparent, Cabinet Border Mask</td><td>Viewport Window, Demo Script, Events, Initial Actors</td><td><a href="../assets/coco/screens/coco-attract-demo.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-attract-game-start.tmx">coco-attract-game-start</a></th><td>GAME START, round 01, lives and next extra point</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window</td><td><a href="../assets/coco/screens/coco-attract-game-start.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-attract-highscore.tmx">coco-attract-highscore</a></th><td>BEST SCORE after initials countdown</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window</td><td><a href="../assets/coco/screens/coco-attract-highscore.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-attract-level-select.tmx">coco-attract-level-select</a></th><td>Levels 1/3/6, selection bonuses and extra-life thresholds</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window</td><td><a href="../assets/coco/screens/coco-attract-level-select.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-attract-player-ready.tmx">coco-attract-player-ready</a></th><td>Sheriff introduction before demo</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window</td><td><a href="../assets/coco/screens/coco-attract-player-ready.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-attract-title.tmx">coco-attract-title</a></th><td>Bank Panic title and main menu</td><td>Bank Panic Logo, Main Menu, Selection</td><td>Menu Items, Initial Actors, Events</td><td><a href="../assets/coco/screens/coco-attract-title.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-credits.tmx">coco-credits</a></th><td>Credits</td><td>Credits</td><td>Credits</td><td><a href="../assets/coco/screens/coco-credits.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-extra-bonus.tmx">coco-extra-bonus</a></th><td>CONGRATULATION EXTRA BY 1 PLAY PRESENT</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Celebration Keyframe / gfx2 opaque, Celebration Keyframe / gfx1 transparent, Extra Reward, Cabinet Border Mask</td><td>Viewport Window, Events, Initial Actors</td><td><a href="../assets/coco/screens/coco-extra-bonus.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-game-over.tmx">coco-game-over</a></th><td>Credited GAME OVER message</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window</td><td><a href="../assets/coco/screens/coco-game-over.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-game-start.tmx">coco-game-start</a></th><td>Credited round 01 game-start card</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window</td><td><a href="../assets/coco/screens/coco-game-start.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-gameplay.tmx">coco-gameplay</a></th><td>Active gameplay</td><td>Cabinet Border, Hallway Viewport, HUD &amp; Door Bar, Door Overlays, Cabinet Border Mask</td><td>Viewport Window, Door Slots, Initial Actors, UI Regions</td><td><a href="../assets/coco/screens/coco-gameplay.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-highscore-entry.tmx">coco-highscore-entry</a></th><td>BEST SCORE ten-row table with active TIME countdown</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window, Initials Selector, Events</td><td><a href="../assets/coco/screens/coco-highscore-entry.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-keybinds.tmx">coco-keybinds</a></th><td>KEYBINDS</td><td>Cabinet Border, Labels, Values, Selection, Cabinet Border Mask</td><td>Key Bindings, Initial Actors</td><td><a href="../assets/coco/screens/coco-keybinds.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-loading-screen.tmx">coco-loading-screen</a></th><td>Loading and ZX0 unpack</td><td>Loading Labels, Progress Indicator</td><td>Progress Animation</td><td><a href="../assets/coco/screens/coco-loading-screen.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-options.tmx">coco-options</a></th><td>OPTIONS</td><td>Cabinet Border, Labels, Values, Selection, Cabinet Border Mask</td><td>Menu Options, Initial Actors</td><td><a href="../assets/coco/screens/coco-options.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-player-hit.tmx">coco-player-hit</a></th><td>Life lost, sheriff and hats</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window</td><td><a href="../assets/coco/screens/coco-player-hit.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-player-ready.tmx">coco-player-ready</a></th><td>Credited sheriff introduction</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window</td><td><a href="../assets/coco/screens/coco-player-ready.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/screens/coco-round-clear.tmx">coco-round-clear</a></th><td>DOLLARS 600PTS and BONUS counting</td><td>Cabinet Border, gfx2 opaque, gfx1 transparent, Celebration Keyframe / gfx2 opaque, Celebration Keyframe / gfx1 transparent, Cabinet Border Mask</td><td>Viewport Window, Events</td><td><a href="../assets/coco/screens/coco-round-clear.png">PNG</a></td></tr>
+    <tr><th scope="row"><a href="../tiled/hallway/coco-bank-hallway-loop.tmx">coco-bank-hallway-loop</a></th><td>Twelve-door circular bank hallway</td><td>Hallway Background, Door Frames, Door Numbers (01-12), Door Shutters (Closed)</td><td>Door Slots, Viewport &amp; Wrap, Initial Actors</td><td><a href="../assets/coco/screens/coco-bank-hallway-loop.png">PNG</a></td></tr>
+  </tbody>
+</table>
+  <h2 id="schema">Visual design contract</h2>
+  <p>TMX stores map dimensions, ordered tile layers and typed objects. TSX stores external tileset definitions. Both exports declare <code>schema_version=retro-design-v1</code>. The existing exporter preserves Tiled global tile IDs (GIDs), transform flags, offsets, visibility and opaque or transparent render passes. <a href="../scripts/export_screens.py">Arcade exporter</a> · <a href="../scripts/export_coco_screens.py">CoCo exporter</a></p>
+  <p><code>Door Slots</code> record indexed anchors. <code>Initial Actors</code> hold starting positions and attributes. <code>Menu Items</code> and <code>Menu Options</code> identify actions and values. <code>Demo Script</code> and <code>Events</code> retain temporal data or event anchors in the reference layouts. The planned Bank Panic target compiler will consume these roles directly from the 18 CoCo TMX screens and 12-door closed-loop hallway, together with extracted tilesets and disassembled Z80 attract, demo and gameplay tables, to emit tile and collision data, actor descriptors, menu actions and event tables for native 6809 code on the CoCo 3/GMC. <a href="roadmap.html#platform">Compiler and editor plan</a></p>
+  <p>A browser editor can store the same layer order, IDs, tile transforms, typed properties, object coordinates and event timing. Import/export verification compares normalized map data and sampled rendered frames after a round trip. <a href="roadmap.html#platform">Round-trip exit criteria</a></p>
+  <p>See <a href="screen-flow-and-pipeline.html">Screen flow and translation pipeline</a> for the complete state graph, animation systems, proposed compiler formats and runtime verification gates.</p>
+    <footer class="wiki-footer"><a href="lessons.html">Shared lessons</a> · <a href="release/reference/index.html">Hardware and assembly reference</a> · <a href="../README.md">README</a></footer>
+  </main>
+</body>
+</html>

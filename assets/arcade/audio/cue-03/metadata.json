@@ -1,0 +1,40 @@
+{
+  "id": 3,
+  "name": "game-over music",
+  "duration_frames": 242,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 412,
+  "events": "cue-03/events.tsv.gz",
+  "sha256": "ddaae146eb7111e98686b7a412f9f930c6aa0136a6cfb78b666f360d022b2124",
+  "uncompressed_sha256": "860cd675130cbc8d01e3ec862518b3aa836e49c043d91ca38f8e6309a629b6db",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    0
+  ],
+  "active_channels": [
+    {
+      "chip": 0,
+      "channel": "tone0"
+    },
+    {
+      "chip": 0,
+      "channel": "tone1"
+    },
+    {
+      "chip": 0,
+      "channel": "tone2"
+    }
+  ],
+  "peak_active_tones": 3,
+  "peak_active_noise": 0,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    3,
+    0,
+    0
+  ],
+  "cue_write_count": 370,
+  "debugger_frame_origin": 2993,
+  "cpu_cycle_origin": 126468604
+}

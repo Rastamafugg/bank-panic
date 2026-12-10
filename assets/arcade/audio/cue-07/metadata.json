@@ -1,0 +1,40 @@
+{
+  "id": 7,
+  "name": "visitor-shot failure music",
+  "duration_frames": 386,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 822,
+  "events": "cue-07/events.tsv.gz",
+  "sha256": "2ebcb7aa9e4524b9f67b92f324fa68e7b15e91f3f03226e4b435da57c4d5d259",
+  "uncompressed_sha256": "337c2711d52be7841873bd7c0724b5af700cfb96c7d0c946d5c9e4694e4216a2",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    0
+  ],
+  "active_channels": [
+    {
+      "chip": 0,
+      "channel": "tone0"
+    },
+    {
+      "chip": 0,
+      "channel": "tone1"
+    },
+    {
+      "chip": 0,
+      "channel": "tone2"
+    }
+  ],
+  "peak_active_tones": 3,
+  "peak_active_noise": 0,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    3,
+    0,
+    0
+  ],
+  "cue_write_count": 780,
+  "debugger_frame_origin": 3434,
+  "cpu_cycle_origin": 145096442
+}

@@ -1,0 +1,40 @@
+{
+  "id": 4,
+  "name": "coin-credit jingle",
+  "duration_frames": 50,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 168,
+  "events": "cue-04/events.tsv.gz",
+  "sha256": "cc1010423d7408b657281a10bbe580f724f006481b0a804c3381ed9ec6d66dcb",
+  "uncompressed_sha256": "2411322f96264835d19b9a49ae6f76479250357073aae737602c44790bae6295",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    0
+  ],
+  "active_channels": [
+    {
+      "chip": 0,
+      "channel": "tone0"
+    },
+    {
+      "chip": 0,
+      "channel": "tone1"
+    },
+    {
+      "chip": 0,
+      "channel": "tone2"
+    }
+  ],
+  "peak_active_tones": 3,
+  "peak_active_noise": 0,
+  "peak_active_total": 3,
+  "peak_active_per_chip": [
+    3,
+    0,
+    0
+  ],
+  "cue_write_count": 126,
+  "debugger_frame_origin": 3235,
+  "cpu_cycle_origin": 136690681
+}

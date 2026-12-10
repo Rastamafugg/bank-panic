@@ -1,0 +1,32 @@
+{
+  "id": 10,
+  "name": "bonus-tally tick",
+  "duration_frames": 5,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 48,
+  "events": "cue-0a/events.tsv.gz",
+  "sha256": "39967ef08a57214267b9ce53849dd97a9f6a1d82d42e55531746dd1e7d57eeb3",
+  "uncompressed_sha256": "261c7a97ef2763fa85144ee87a646f1505c79d472a05aef31216429466c0cea5",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    1
+  ],
+  "active_channels": [
+    {
+      "chip": 1,
+      "channel": "tone0"
+    }
+  ],
+  "peak_active_tones": 1,
+  "peak_active_noise": 0,
+  "peak_active_total": 1,
+  "peak_active_per_chip": [
+    0,
+    1,
+    0
+  ],
+  "cue_write_count": 6,
+  "debugger_frame_origin": 3856,
+  "cpu_cycle_origin": 162921721
+}

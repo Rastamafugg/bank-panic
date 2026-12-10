@@ -1,0 +1,32 @@
+{
+  "id": 13,
+  "name": "bomb fuse tick / award completion",
+  "duration_frames": 36,
+  "termination": "completed",
+  "loop_start_frame": null,
+  "write_count": 56,
+  "events": "cue-0d/events.tsv.gz",
+  "sha256": "d5c55face29b6e6af94e3ec1754e665c46850184a770aa4b1fe6de4582182566",
+  "uncompressed_sha256": "8e6cf7c0def91835bc78191a14956614efc9a94dcc1ce70c338e7a1eacec8b34",
+  "reset_preamble_writes": 42,
+  "active_chips": [
+    1
+  ],
+  "active_channels": [
+    {
+      "chip": 1,
+      "channel": "tone0"
+    }
+  ],
+  "peak_active_tones": 1,
+  "peak_active_noise": 0,
+  "peak_active_total": 1,
+  "peak_active_per_chip": [
+    0,
+    1,
+    0
+  ],
+  "cue_write_count": 14,
+  "debugger_frame_origin": 4073,
+  "cpu_cycle_origin": 172087804
+}
