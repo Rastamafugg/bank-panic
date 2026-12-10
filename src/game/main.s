@@ -1,5 +1,8 @@
         pragma nodollarlocal,6809
         include "dp.inc"
+        ifdef PHASE2
+        include "phase2_core.inc"
+        endc
         setdp $00
         org $C000
 main_entry
@@ -35,6 +38,11 @@ timing_calibration_end
         clr ACTIVE
         clr PENDING
         clr SLICE
+        ifdef PHASE2
+        clr COMP_STAGE
+        clr HUD_INDEX
+        lbsr doors_init
+        endc
         clr $FF9A
         clr $FF9F
         lda #$80
@@ -71,6 +79,10 @@ main_palette
 main_ready
         andcc #$EF
 main_wait
+        ifdef PHASE2
+        tst FRAME_READY
+        bne main_wait
+        endc
         tst PENDING
         beq main_wait
         clr PENDING
@@ -79,6 +91,9 @@ slice_begin
 slice_trace_start
         nop
         inc ACTIVE
+        ifdef PHASE2
+        lbsr phase2_refresh
+        else
         tst SLICE
         bne slice_continue
         lbsr advance_scroll
@@ -95,6 +110,7 @@ slice_continue
         blo slice_done
         clr SLICE
         inc FRAME_READY
+        endc
 slice_done
         clr ACTIVE
 slice_trace_end
@@ -167,6 +183,18 @@ render_initial
         lda #168
         sta ROWS_LEFT
         lbsr draw_rows
+        ifdef PHASE2
+        clr COMP_START
+        lda #168
+        sta COMP_END
+        lda #1
+        sta COMP_FORCE
+        lbsr doors_active
+        lbsr compose_doors
+initial_hud
+        lbsr hud_draw
+        bcs initial_hud
+        endc
         rts
 vblank_irq
         lda GIME_IRQ
@@ -180,6 +208,9 @@ vblank_irq
         ldd MISSED_COMMIT_COUNT
         addd #1
         std MISSED_COMMIT_COUNT
+        ifdef PHASE2
+        bra vblank_hold
+        endc
 vblank_not_late
         tst FRAME_READY
         beq vblank_hold
@@ -215,6 +246,14 @@ vblank_pending
 vblank_done
         rti
         include "scroll.s"
+        ifdef PHASE2
+        include "input.s"
+        include "doors.s"
+        include "compositor.s"
+        include "hud.s"
+        include "phase2_sprites.inc"
+        include "phase2_hud.inc"
+        endc
 palette
         includebin "gime_palette.bin"
 row_table

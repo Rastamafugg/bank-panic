@@ -231,7 +231,8 @@ def generate(check=False, force=False):
     options=[(6,'DIFFICULTY','EASY',['EASY','HARD']),(8,'LIVES','3',['3','4']),
              (10,'BONUS LIFE','70K',['70K','100K']),(12,'START LEVEL','1',['1','3','6']),
              (14,'DEMO SOUNDS','ON',['ON','OFF']),(16,'GMC AUDIO MIX','100',['0','25','50','75','100']),
-             (18,'CONTROLS','KEYBOARD',['KEYBOARD','JOYSTICK']),(22,'BACK','',[])]
+             (18,'CONTROLS','KEYBOARD',['KEYBOARD','JOYSTICK']),
+             (20,'SCROLL SPEED','ARCADE',['LOW','ARCADE','HIGH']),(23,'BACK','',[])]
     maps['coco-options']=menu('OPTIONS',options,'Menu Options')
     bindings=[(6,'LEFT SCROLL','LEFT',['LEFT']),(8,'RIGHT SCROLL','RIGHT',['RIGHT']),
               (10,'SHOOT LEFT DOOR','A',['A']),(12,'SHOOT CENTER','S',['S']),

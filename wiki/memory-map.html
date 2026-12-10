@@ -34,6 +34,31 @@
       <tr><th scope="row">3</th><td>534 B</td><td>15,872 B</td><td>Within limit.</td></tr>
     </tbody>
   </table>
+  <h2 id="phase2-capacity">Phase 2 measured capacity</h2>
+  <p>The Phase 2 verification and manifests record these physical page assignments and GMC payloads. Fixed direct-page bytes <code>$79-$7E</code> hold scroll remaining distance (0-36 bytes), the speed option (0=LOW, 1=ARCADE default, 2=HIGH), the clamped step, strip HUD completion and refresh-based animation timing. Scroll starts at byte 424; resting positions are <code>(door*36-8) mod 432</code>.</p>
+  <table class="wiki-table">
+  <thead><tr><th scope="col">Physical pages</th><th scope="col">Count</th><th scope="col">Measured Phase 2 allocation</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>$00-$03</code></th><td>4</td><td>Framebuffer A.</td></tr>
+    <tr><th scope="row"><code>$04-$07</code></th><td>4</td><td>Framebuffer B.</td></tr>
+    <tr><th scope="row"><code>$08-$13</code></th><td>12</td><td>Hallway strip.</td></tr>
+    <tr><th scope="row"><code>$14-$19</code></th><td>6</td><td>Sprite and shutter pages.</td></tr>
+    <tr><th scope="row"><code>$1C</code></th><td>1</td><td>HUD page.</td></tr>
+    <tr><th scope="row"><code>$24-$29</code></th><td>6</td><td>Boot staging.</td></tr>
+    <tr><th scope="row"><code>$38</code></th><td>1</td><td>Fixed low RAM.</td></tr>
+    <tr><th scope="row"><code>$3E/$3F</code></th><td>2</td><td>Resident code / core.</td></tr>
+  </tbody>
+  </table>
+  <p>The 65,536-byte ROM has SHA-256 <code>1a58ea81ba97245276fe705626c53e8e3034b88ecb20cda1cd9b3c20dce95729</code>. The manifest records the highest written bank offset as <code>$1FFF</code>, within the <code>$3DFF</code> readable limit.</p>
+  <table class="wiki-table">
+  <thead><tr><th scope="col">GMC bank</th><th scope="col">Used bytes</th><th scope="col">Readable limit</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>3,924 B</td><td>15,872 B</td></tr>
+    <tr><th scope="row">1</th><td>4,343 B</td><td>15,872 B</td></tr>
+    <tr><th scope="row">2</th><td>4,059 B</td><td>15,872 B</td></tr>
+    <tr><th scope="row">3</th><td>4,427 B</td><td>15,872 B</td></tr>
+  </tbody>
+  </table>
   <h2 id="framebuffers">Framebuffers and scanout</h2>
   <p>At 256 pixels and four bits per pixel, the stride is 128 bytes. A 225-row frame occupies 28,800 bytes and rounds up to four MMU pages. Two contiguous buffers consume eight pages with 3,968 bytes of trailing space per buffer. A 320×225 frame would use 36,000 bytes and five pages, or ten for a pair. For an even pixel x, the packed-byte offset is <code>(y &lt;&lt; 7) + (x &gt;&gt; 1)</code>. A row stays within one page because 128 divides 8,192 exactly.</p>
   <p>Map the back owner into the draw windows. Finish the background, actors, HUD and final scanline before vertical blank. Publish the new base at vertical blank, then remap the other owner for drawing. Verify the presented page order and guard bytes independently in both emulators. <a href="../assets/coco/screens/coco-screens-manifest.json">Display profile</a> · <a href="release/reference/coco3/gime.html">GIME reference</a></p>

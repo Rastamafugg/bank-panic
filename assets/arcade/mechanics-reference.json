@@ -2414,7 +2414,73 @@
     },
     "bomb": "Separate global state and E4E0 ten-byte effect record, not a family/subtype in the three visible visitor records.",
     "extra_holder": "No separate visitor ID established. Letter condition is fair timed robber shot, zero elapsed hundredths, visual variant1.",
-    "visual_label_limit": "Green/red/blue, armored, fast-draw and multi-door are visual/community labels. Do not equate them to a flat ROM ID without graphics verification. Behavior IDs and timing tables above are decoded; exhaustive visual names remain unverified."
+    "visual_label_limit": "Base +$12 color variants (0=blue, 1=red, 2=green for robbers; 0=blue man, 1=red-dress woman, 2=green man for customers) and transition rules ($5364/$546B/$5636) are verified; exhaustive behavior-subtype-to-animation-frame tables remain to be decoded in Phase 3.",
+    "visual_variant_rules": {
+      "field": "+$12 (0..2) in visible visitor records at $E460/$E480/$E4A0",
+      "robber_variants": {
+        "0": {
+          "visual": "blue-shirt robber",
+          "zero_elapsed_points": 2000,
+          "extra_eligible": false,
+          "evidence": "attract-unfair.json slot1; $57C4-$57C9 ($0F6E)"
+        },
+        "1": {
+          "visual": "red-shirt robber",
+          "zero_elapsed_points": 5000,
+          "extra_eligible": true,
+          "evidence": "red-robber.json slot1, attract-customer-and-robber.json slot0; $57BD-$57C2, $581C-$5821"
+        },
+        "2": {
+          "visual": "green-shirt robber",
+          "zero_elapsed_points": 3000,
+          "extra_eligible": false,
+          "evidence": "$57CB-$57CE ($0F75)"
+        }
+      },
+      "customer_variants": {
+        "0": {
+          "visual": "blue-shirt male customer",
+          "evidence": "blue-visitor.json slot0, level-six-two-visitors.json slot1"
+        },
+        "1": {
+          "visual": "red-dress female customer (with +$02 bit0 alternate table)",
+          "evidence": "level-six-two-visitors.json slot2"
+        },
+        "2": {
+          "visual": "green-shirt male customer",
+          "evidence": "attract-customer-and-robber.json slot1, green-robber.json slot1"
+        },
+        "scoring_rule": "Customer deposit points do not depend on +$12 color variant; +$12 selects graphics tables only ($3714-$372A). Points follow door deposit count (200/400/600/1000) or subtype3 (1000)."
+      },
+      "transition_rules": {
+        "special_scheduled_forced_red": {
+          "address": "$5364-$536A",
+          "rule": "If +$02 bit1 set, force (ix+$12) = 1 (red robber)."
+        },
+        "chained_followup_alternation": {
+          "address": "$546B-$5485",
+          "rule": "If previous variant == 2 (green), next variant = 0 (blue); otherwise next variant = 2 (green)."
+        },
+        "robber_to_customer_remap": {
+          "address": "$5636-$565B",
+          "table_bit3_clear_58D5": [
+            1,
+            2,
+            0
+          ],
+          "table_bit3_set_58D8": [
+            1,
+            1,
+            0
+          ],
+          "rule": "Maps robber +$12 through $58D5 (+$02 bit3=0) or $58D8 (+$02 bit3=1; also sets +$02 bit0) before entering customer handler $36EE."
+        },
+        "special_mismatch_outcome": {
+          "address": "$52D3-$52DF",
+          "rule": "When +$02 bit5 set and +$12 differs from expected special variant, awards 400 (+$02 bit3 set) or 200 (clear)."
+        }
+      }
+    }
   },
   "reaction_and_penalties": {
     "evidence": [
@@ -2684,5 +2750,53 @@
     "round_multiplier": "No round-number multiplication in this routine. Difficulty affects draw windows and thus achievable reaction bonus.",
     "example": "12 deposits =>600 base; 56 remaining time units =>5600; no recorded timed shots =>0 reflex bonus; total6200.",
     "limit": "Static decode; no fresh natural round-clear playthrough captured."
+  },
+  "door_approach_and_hazards": {
+    "evidence": "$2F30-$3070, $328A-$32F7",
+    "door_record_base": "0xE2E0",
+    "door_record_stride": 24,
+    "script_pointer_base": "0xE0DA",
+    "script_divider_table_32F0": {
+      "address": "0x32F0",
+      "difficulty_1_to_6_updates": 96,
+      "difficulty_7_plus_updates": 90,
+      "raw_bytes": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        90,
+        90
+      ]
+    },
+    "five_box_warning_descent": {
+      "evidence": "$2FB1-$2FDA, $328A-$32BD",
+      "stage_field": "+$06 (0..5)",
+      "timer_field": "+$07",
+      "boxes_1_to_4_updates_each": 60,
+      "box_5_bottom_hold_updates": 180,
+      "total_approach_updates": 420,
+      "nominal_seconds": 6.881400101461329,
+      "uniform_across_visitors": true,
+      "note": "All approaching visitors (customer, hat-stack kid, robber, thief, bomb) share the identical 60/60/60/60/180 descent cadence."
+    },
+    "stage_6_arrival_checks": {
+      "offscreen_deposit_theft": {
+        "address": "$2FEB-$3025",
+        "conditions": "+$12 != 0; door already has deposit ($327E != 0); door not in visible/excluded set ($326D); total deposits $E0CD >= threshold at ($E147 + $E149).",
+        "effect": "Sets +$02 bit0, increments $E149, clears door deposit count to 0, decrements $E0CC (distinct deposited doors), updates HUD box via $2D83."
+      },
+      "bomb_placement": {
+        "address": "$3028-$306F",
+        "conditions": "Door has no deposit ($327E == 0); +$02 bit0 clear; not excluded ($326D); no active bomb ($E03C == 0); robber outcome count $E0B9 >= threshold at ($E144 + $E146).",
+        "effect": "Sets $E03C to logical door, starts 99-count (990-update) bomb fuse via $2288, keeps stage 5 warning bar lit."
+      },
+      "normal_visitor_open": {
+        "address": "$314E",
+        "effect": "Opens/queues normal arriving visitor (customer, hat-stack kid, or robber)."
+      }
+    }
   }
 }

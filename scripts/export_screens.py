@@ -197,7 +197,7 @@ def hallway(coco=False):
         layer(node,name,cells)
     doors = group(node,'Door Slots')
     for i in range(12):
-        obj(doors,f'door-{i+1:02}',i*72,64,48,144,door_id=i+1,slot_x=i*72,slot_y=64,slot_w=48,slot_h=144,indicator_index=i,state='closed',next_door=(i+1)%12+1)
+        obj(doors,f'door-{i+1:02}',i*72,64,48,112,door_id=i+1,slot_x=i*72,slot_y=64,slot_w=48,slot_h=112,indicator_index=i,state='closed',next_door=(i+1)%12+1)
     wrap = group(node,'Viewport & Wrap')
     obj(wrap,'loop_wrap_seam',864,0,0,224,wrap_to_x=0)
     obj(wrap,'visible_viewport_3doors',0,0,224,224,screen_x=16 if coco else 0,screen_y=0,display_width=256 if coco else 224)

@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'src/game'
 WORK = ROOT / 'build/bankp-game'
 ASSETS = ROOT / 'build/phase1-assets'
+PHASE2_ASSETS = ROOT / 'build/phase2-assets'
+BUILD_PHASE = 1
 SIGNATURES = [b'P0', b'P1', b'P2', b'P3']
 
 
@@ -29,6 +31,7 @@ def checksum(data):
 def assemble(name):
     base = WORK / name
     subprocess.run(['lwasm', '-9', '-fraw', f'-I{SOURCE}', f'-I{WORK}', f'-I{ASSETS}',
+                    *(['-DPHASE2'] if BUILD_PHASE == 2 else []), f'-I{PHASE2_ASSETS}',
                     f'--map={base}.map', f'--symbol-dump={base}.sym',
                     f'--output={base}.bin', str(SOURCE / f'{name}.s')], check=True)
     symbols = {name: int(value, 16) for name, value in re.findall(
@@ -36,23 +39,96 @@ def assemble(name):
     return Path(f'{base}.bin').read_bytes(), symbols
 
 
-def build(ff44=False, compile_assets=True):
+def compile_alpha_blitters():
+    """Lower the compiled shutter transparency masks to 6809 row routines.
+
+    No pixel values are duplicated: each routine still reads its art from the
+    compiled PAR5 sprite page. Zero nibbles preserve the framebuffer nibble.
+    """
+    catalog = json.loads((PHASE2_ASSETS/'compile-manifest.json').read_text())
+    pages = {p['physical_page']:(PHASE2_ASSETS/p['file']).read_bytes() for p in catalog['pages']}
+    masks, tables = {}, []
+    for sprite in catalog['sprites'][:14]:
+        offset = sprite['offset']-0xA000
+        source = pages[sprite['page']][offset:offset+2688]
+        indices = []
+        for y in range(112):
+            mask = bytes((0xF0 if v & 0xF0 else 0) | (15 if v & 15 else 0)
+                         for v in source[y*24:(y+1)*24])
+            if mask not in masks:
+                masks[mask] = len(masks)
+            indices.append(masks[mask])
+        tables += ['        fcb '+','.join(map(str,indices))]
+    assert len(masks) < 128
+    lines = ['alpha_mask_table']+tables+['alpha_routine_table',
+             '        fdb '+','.join('alpha_mask_'+str(i) for i in range(len(masks)))]
+    for mask,index in masks.items():
+        lines.append('alpha_mask_'+str(index))
+        x = 0
+        while x < 24:
+            if x+1 < 24 and mask[x:x+2] == b'\xff\xff':
+                lines += [f'        ldd {x},u',f'        std {x},x']
+                x += 2
+                continue
+            value = mask[x]
+            if value == 255:
+                lines += [f'        lda {x},u',f'        sta {x},x']
+            elif value:
+                lines += [f'        lda {x},x', f'        anda #${255^value:02X}',
+                          f'        ora {x},u', f'        sta {x},x']
+            x += 1
+        lines.append('        rts')
+    (WORK/'phase2_alpha.inc').write_text('\n'.join(lines)+'\n')
+
+
+def build(ff44=False, compile_assets=True, phase=1):
+    global BUILD_PHASE
+    if phase not in (1, 2):
+        raise ValueError("phase must be 1 or 2")
+    BUILD_PHASE = phase
     WORK.mkdir(parents=True, exist_ok=True)
     if compile_assets:
         subprocess.run([sys.executable, str(ROOT / 'scripts/compile_phase1_assets.py')], check=True)
+    if compile_assets and phase == 2:
+        subprocess.run([sys.executable, str(ROOT / 'scripts/compile_phase2_assets.py')], check=True)
     (WORK / 'rows.inc').write_text(''.join(
         f'        fcb ${8+y//15:02X}\n        fdb ${0xA000+(y%15)*544:04X},${0x2000+(y+56)*128+8:04X}\n'
         for y in range(168)))
     (WORK / 'blast.inc').write_text('\n'.join(
         '        pulu d,x,y\n        pshs d,x,y' + ('\n        leau -12,u' if i < 17 else '')
         for i in range(18)) + '\n')
-    resident, rs = assemble('main')
-    core, cs = assemble('core')
+    if phase == 2:
+        lines = ['copy_clipped_row', '        ldb CLIP_WIDTH', '        lslb',
+                 '        ldy #copy_width_table', '        jmp [b,y]', 'copy_width_table',
+                 '        fdb ' + ','.join('copy_width_'+str(i) for i in range(25))]
+        # Each width has a straight-line word copy and an optional last byte.
+        # X and U stay fixed: the caller owns row strides.
+        for width in range(25):
+            lines.append('copy_width_'+str(width))
+            for offset in range(0, width-1, 2):
+                lines += [f'        ldd {offset},u', f'        std {offset},x']
+            if width % 2:
+                lines += [f'        lda {width-1},u', f'        sta {width-1},x']
+            lines.append('        rts')
+        (WORK / 'phase2_copy.inc').write_text('\n'.join(lines)+'\n')
+    if phase == 2:
+        compile_alpha_blitters()
+        core, cs = assemble('core')
+        (WORK/'phase2_core.inc').write_text(''.join(
+            f'{name.upper()} equ ${cs[name]:04X}\n' for name in ('alpha_mask_table','alpha_routine_table')))
+        resident, rs = assemble('main')
+    else:
+        resident, rs = assemble('main')
+        core, cs = assemble('core')
     assert len(resident) == len(core) == 8192
     inputs = [(f'loading_page_{i}', 4+i, (ASSETS / f'loading_page_{i}.bin').read_bytes()) for i in range(3)]
     inputs += [(f'hallway_strip_p{i:02}', 8+i, (ASSETS / f'hallway_strip_p{i:02}.bin').read_bytes()) for i in range(12)]
     inputs += [(f'gameplay_chrome_p{i}', 0x24+i, (ASSETS / f'gameplay_chrome_p{i}.bin').read_bytes()) for i in range(4)]
     inputs += [('resident', 0x28, resident), ('core', 0x29, core)]
+    if phase == 2:
+        catalog = json.loads((PHASE2_ASSETS / 'compile-manifest.json').read_text())
+        inputs += [(Path(p['file']).stem, p['physical_page'],
+                    (PHASE2_ASSETS / p['file']).read_bytes()) for p in catalog['pages']]
     streams = []
     for name, page, raw in inputs:
         compressed = gmc_zx0.compress_zx0(raw)
@@ -76,11 +152,15 @@ def build(ff44=False, compile_assets=True):
     segments = [dict(bank=0, name='bootstrap', offset=0, bytes=len(bootstrap))]
     # Spread streams across all banks, keeping the reserved signature hole clear.
     for i, s in enumerate(streams):
-        bank = (i + 1) % 4
-        offset = offsets[bank]
-        if offset < 0x2000 and offset+s['bytes'] > 0x1FFE:
-            offset = 0x2000
-        assert offset+s['bytes'] <= 0x3E00, f'bank {bank} overfull'
+        def placement(bank):
+            offset = offsets[bank]
+            if offset < 0x2000 and offset+s['bytes'] > 0x1FFE:
+                offset = 0x2000
+            return offset
+        candidates = [(i + 1) % 4] if phase == 1 else sorted(range(4), key=lambda b: offsets[b])
+        bank = next((b for b in candidates if placement(b)+s['bytes'] <= 0x3E00), None)
+        assert bank is not None, 'compressed streams exceed four readable GMC banks'
+        offset = placement(bank)
         s.update(bank=bank, offset=offset, end=offset+s['bytes']-1)
         offsets[bank] = offset+s['bytes']
         segments.append(dict(bank=bank, name=s['name'], offset=offset, bytes=s['bytes']))
@@ -106,7 +186,7 @@ def build(ff44=False, compile_assets=True):
     path.write_bytes(image)
     relocated = {k: v-bs['loader_start']+0x300 for k, v in bs.items()
                  if bs['loader_start'] <= v < bs['loader_end']}
-    manifest = dict(rom=str(path.relative_to(ROOT)), rom_size=len(image),
+    manifest = dict(phase=phase, rom=str(path.relative_to(ROOT)), rom_size=len(image),
                     rom_sha256=hashlib.sha256(image).hexdigest(), bank_size=16384,
                     readable_bank_bytes=0x3E00, banks=banks, streams=streams, segments=segments,
                     symbols=dict(boot=bs, loader=relocated, resident=rs, core=cs), ff44_mirror=ff44,
@@ -120,5 +200,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ff44-mirror', action='store_true')
     parser.add_argument('--no-compile-assets', action='store_true')
+    parser.add_argument('--phase', type=int, choices=(1, 2), default=2)
     args = parser.parse_args()
-    build(args.ff44_mirror, not args.no_compile_assets)
+    build(args.ff44_mirror, not args.no_compile_assets, args.phase)

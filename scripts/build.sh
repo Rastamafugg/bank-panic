@@ -4,7 +4,7 @@ ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
 usage() {
-  echo "usage: bash scripts/build.sh {check-env|extract|check-assets|game-phase1|game-phase1-run|game|game-run}" >&2
+  echo "usage: bash scripts/build.sh {check-env|extract|check-assets|game-phase1|game-phase1-run|game-phase2|game-phase2-run|game|game-run}" >&2
 }
 
 version_line() {
@@ -108,15 +108,23 @@ PY
 }
 
 case "${1:-check-env}" in
-  game-phase1|game)
+  game-phase1)
     python3 scripts/compile_phase1_assets.py
-    python3 scripts/build_gmc.py --no-compile-assets
+    python3 scripts/build_gmc.py --phase 1 --no-compile-assets
     python3 scripts/verify_phase1.py
     ;;
-  game-phase1-run|game-run)
-    if [[ ! -f build/bankp-game.rom ]]; then
-      python3 scripts/build_gmc.py
-    fi
+  game-phase1-run)
+    python3 scripts/build_gmc.py --phase 1
+    exec xroar -machine coco3 -ram 512 -cart-type gmc -cart-rom "$ROOT/build/bankp-game.rom" -cart-autorun -tv-input rgb
+    ;;
+  game-phase2|game)
+    python3 scripts/compile_phase1_assets.py
+    python3 scripts/compile_phase2_assets.py
+    python3 scripts/build_gmc.py --phase 2 --no-compile-assets
+    python3 scripts/verify_phase2.py
+    ;;
+  game-phase2-run|game-run)
+    python3 scripts/build_gmc.py --phase 2
     exec xroar -machine coco3 -ram 512 -cart-type gmc -cart-rom "$ROOT/build/bankp-game.rom" -cart-autorun -tv-input rgb
     ;;
   check-env)

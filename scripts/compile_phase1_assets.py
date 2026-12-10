@@ -375,7 +375,7 @@ def hallway_tables(art):
         values = {k: int(p[k]) for k in ("door_id", "slot_x", "slot_y", "slot_w", "slot_h",
                                         "indicator_index", "next_door")}
         require(values == {"door_id": i + 1, "slot_x": i * 72, "slot_y": 64, "slot_w": 48,
-                           "slot_h": 144, "indicator_index": i, "next_door": (i + 1) % 12 + 1},
+                           "slot_h": 112, "indicator_index": i, "next_door": (i + 1) % 12 + 1},
                 f"{obj.get('name')}: invalid closed-loop slot geometry")
         require(tuple(integer(obj, k) for k in ("x", "y", "width", "height")) ==
                 tuple(values[k] for k in ("slot_x", "slot_y", "slot_w", "slot_h")) and p["state"] == "closed",

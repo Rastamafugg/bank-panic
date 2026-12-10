@@ -157,145 +157,145 @@
 </data>
   </layer>
   <objectgroup id="5" name="Door Slots">
-    <object id="1" name="door-01" x="0" y="64" width="48" height="144">
+    <object id="1" name="door-01" x="0" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="1" />
         <property name="slot_x" type="int" value="0" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="0" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="2" />
       </properties>
     </object>
-    <object id="2" name="door-02" x="72" y="64" width="48" height="144">
+    <object id="2" name="door-02" x="72" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="2" />
         <property name="slot_x" type="int" value="72" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="1" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="3" />
       </properties>
     </object>
-    <object id="3" name="door-03" x="144" y="64" width="48" height="144">
+    <object id="3" name="door-03" x="144" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="3" />
         <property name="slot_x" type="int" value="144" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="2" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="4" />
       </properties>
     </object>
-    <object id="4" name="door-04" x="216" y="64" width="48" height="144">
+    <object id="4" name="door-04" x="216" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="4" />
         <property name="slot_x" type="int" value="216" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="3" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="5" />
       </properties>
     </object>
-    <object id="5" name="door-05" x="288" y="64" width="48" height="144">
+    <object id="5" name="door-05" x="288" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="5" />
         <property name="slot_x" type="int" value="288" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="4" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="6" />
       </properties>
     </object>
-    <object id="6" name="door-06" x="360" y="64" width="48" height="144">
+    <object id="6" name="door-06" x="360" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="6" />
         <property name="slot_x" type="int" value="360" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="5" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="7" />
       </properties>
     </object>
-    <object id="7" name="door-07" x="432" y="64" width="48" height="144">
+    <object id="7" name="door-07" x="432" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="7" />
         <property name="slot_x" type="int" value="432" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="6" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="8" />
       </properties>
     </object>
-    <object id="8" name="door-08" x="504" y="64" width="48" height="144">
+    <object id="8" name="door-08" x="504" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="8" />
         <property name="slot_x" type="int" value="504" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="7" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="9" />
       </properties>
     </object>
-    <object id="9" name="door-09" x="576" y="64" width="48" height="144">
+    <object id="9" name="door-09" x="576" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="9" />
         <property name="slot_x" type="int" value="576" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="8" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="10" />
       </properties>
     </object>
-    <object id="10" name="door-10" x="648" y="64" width="48" height="144">
+    <object id="10" name="door-10" x="648" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="10" />
         <property name="slot_x" type="int" value="648" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="9" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="11" />
       </properties>
     </object>
-    <object id="11" name="door-11" x="720" y="64" width="48" height="144">
+    <object id="11" name="door-11" x="720" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="11" />
         <property name="slot_x" type="int" value="720" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="10" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="12" />
       </properties>
     </object>
-    <object id="12" name="door-12" x="792" y="64" width="48" height="144">
+    <object id="12" name="door-12" x="792" y="64" width="48" height="112">
       <properties>
         <property name="door_id" type="int" value="12" />
         <property name="slot_x" type="int" value="792" />
         <property name="slot_y" type="int" value="64" />
         <property name="slot_w" type="int" value="48" />
-        <property name="slot_h" type="int" value="144" />
+        <property name="slot_h" type="int" value="112" />
         <property name="indicator_index" type="int" value="11" />
         <property name="state" type="string" value="closed" />
         <property name="next_door" type="int" value="1" />
