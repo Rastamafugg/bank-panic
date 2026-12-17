@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="32" height="28" tilewidth="8" tileheight="8" infinite="0" backgroundcolor="#000000" nextlayerid="8" nextobjectid="11">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="32" height="28" tilewidth="8" tileheight="8" infinite="0" backgroundcolor="#000000" nextlayerid="8" nextobjectid="12">
   <properties>
     <property name="schema_version" type="string" value="retro-design-v1" />
     <property name="screen-role" type="string" value="OPTIONS" />
@@ -78,9 +78,9 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,73556,73540,73555,73552,73549,73549,73536,73556,73553,73542,73542,73541,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,73542,73538,73556,73562,73536,73550,73552,73541,73542,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,73539,73538,73540,73548,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -110,7 +110,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,67394,67411,67396,67394,67397,67398,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,67408,67399,67399,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -214,16 +214,7 @@
         <property name="action" type="string" value="controls" />
       </properties>
     </object>
-    <object id="8" name="back" x="24" y="184" width="208" height="8">
-      <properties>
-        <property name="label" type="string" value="BACK" />
-        <property name="value" type="string" value="" />
-        <property name="allowed_values" type="string" value="[]" />
-        <property name="selection_index" type="int" value="8" />
-        <property name="action" type="string" value="back" />
-      </properties>
-    </object>
-    <object id="9" name="scroll-speed" x="24" y="160" width="208" height="8">
+    <object id="8" name="scroll-speed" x="24" y="160" width="208" height="8">
       <properties>
         <property name="label" type="string" value="SCROLL SPEED" />
         <property name="value" type="string" value="ARCADE" />
@@ -232,9 +223,29 @@
         <property name="action" type="string" value="scroll-speed" />
       </properties>
     </object>
+    <object id="9" name="easy-mode" x="24" y="176" width="208" height="8">
+      <properties>
+        <property name="label" type="string" value="EASY MODE" />
+        <property name="value" type="string" value="OFF" />
+        <property name="allowed_values" type="string" value="[&quot;OFF&quot;, &quot;ON&quot;]" />
+        <property name="selection_index" type="int" value="8" />
+        <property name="action" type="string" value="easy-mode" />
+        <property name="values" type="string" value="OFF,ON" />
+        <property name="default" type="string" value="OFF" />
+      </properties>
+    </object>
+    <object id="10" name="back" x="24" y="192" width="208" height="8">
+      <properties>
+        <property name="label" type="string" value="BACK" />
+        <property name="value" type="string" value="" />
+        <property name="allowed_values" type="string" value="[]" />
+        <property name="selection_index" type="int" value="9" />
+        <property name="action" type="string" value="back" />
+      </properties>
+    </object>
   </objectgroup>
   <objectgroup id="6" name="Initial Actors">
-    <object id="10" name="selection-cursor" x="8" y="48" width="8" height="8">
+    <object id="11" name="selection-cursor" x="8" y="48" width="8" height="8">
       <properties>
         <property name="actor_type" type="string" value="menu-cursor" />
         <property name="selected_index" type="int" value="0" />

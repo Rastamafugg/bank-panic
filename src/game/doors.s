@@ -45,7 +45,11 @@ init_world
         rts
 doors_active
         ldd DRAW_SCROLL
+        ifdef PHASE3
+        addd #26
+        else
         addd #12
+        endc
         cmpd #432
         blo active_camera
         subd #432
@@ -118,6 +122,7 @@ active_slot_right
         suba 1,y
         sta 7,y
 active_slot_pointer
+        ifndef PHASE3
         lda 5,y
         ldb #8
         mul
@@ -127,6 +132,7 @@ active_slot_pointer
         sta 8,y
         ldd ,x
         std 9,y
+        endc
         leay VISIBLE_SLOT_BYTES,y
         inc SLOT_INDEX
         lda SLOT_INDEX
@@ -134,6 +140,9 @@ active_slot_pointer
         blo active_slot
         rts
 doors_update
+        ifdef PHASE3
+        jmp doors_active
+        else
         lbsr doors_active
         lda VBLANK_COUNT+1
         suba STATE_TICK
@@ -286,6 +295,7 @@ action_next
         blo doors_actions
         clr INPUT_ACTION_PENDING
         rts
+        endc
 visitor_cycle
         fcb 14,15,17,19,21,22,23,16,18,20,14,23
 warning_descent

@@ -1,7 +1,12 @@
         pragma nodollarlocal,6809
         include "dp.inc"
         ifdef PHASE2
+        ifdef PHASE3
+        include "phase3_core.inc"
+        include "phase3_game.inc"
+        else
         include "phase2_core.inc"
+        endc
         endc
         setdp $00
         org $C000
@@ -42,9 +47,42 @@ timing_calibration_end
         clr COMP_STAGE
         clr HUD_INDEX
         lbsr doors_init
+        ifdef PHASE3
+        lbsr phase3_expand_sprites
+        lda #$34
+        sta GIME_PAR+7
+        jsr GAME_INIT
+        ldd #PHASE3_TELLER
+        std TELLER_RENDER_PTR
+        ldd #p3_ring_copy
+        std RING_COPY_PTR
+        lda #CORE_PAGE
+        sta GIME_PAR+7
+        endc
         endc
         clr $FF9A
+        ifdef PHASE3
+        lda #$80
+        sta $FF9F
+        clr RING_HOFF
+        clr ACTIVE_HOFF
+        clr PENDING_HOFF
+        clr RING_BYTE
+        clr FIRQ_STAGE
+        clr EDGE_PENDING
+        clr SCROLL_PACE
+        clr P3_ADMIT
+        clr P3_HUD_READY
+        ldd #424
+        std SCROLL_BYTE
+        std DRAW_SCROLL
+        std FRONT_SCROLL
+        lda #$7C
+        sta GIME_INIT0
+        clr GIME_INIT1
+        else
         clr $FF9F
+        endc
         lda #$80
         sta $FF98
         lda #$7A               ; 225 lines, 128 bytes/line (256 px), 16 colors
@@ -59,10 +97,12 @@ main_palette
         clr BACK_OWNER
         lbsr hydrate
         lbsr render_initial
+        ifndef PHASE3
         lda #4
         sta BACK_OWNER
         lbsr hydrate
         lbsr render_initial
+        endc
         lda #8
         sta GIME_PAR+5
         lda #$7E
@@ -77,7 +117,11 @@ main_palette
         lda #$A5
         sta RUNTIME_READY
 main_ready
+        ifdef PHASE3
+        andcc #$AF
+        else
         andcc #$EF
+        endc
 main_wait
         ifdef PHASE2
         tst FRAME_READY
@@ -92,7 +136,11 @@ slice_trace_start
         nop
         inc ACTIVE
         ifdef PHASE2
+        ifdef PHASE3
+        lbsr phase3_refresh
+        else
         lbsr phase2_refresh
+        endc
         else
         tst SLICE
         bne slice_continue
@@ -140,10 +188,17 @@ map_back
 map_back_loop
         sta ,x+
         inca
+        ifdef PHASE3
+        cmpx #GIME_PAR+4
+        else
         cmpx #GIME_PAR+5
+        endc
         blo map_back_loop
         rts
 hydrate
+        ifdef PHASE3
+        lbra p3_hydrate
+        else
         lbsr map_back
         ldx #$2000
         lda #CHROME_STAGE_BASE
@@ -175,12 +230,17 @@ hydrate_bottom
         cmpx #$9080
         blo hydrate_bottom
         rts
+        endc
 render_initial
         ldd SCROLL_BYTE
         std DRAW_SCROLL
         ldx #row_table
         stx ROW_TABLE_PTR
+        ifdef PHASE3
+        lda #160
+        else
         lda #168
+        endc
         sta ROWS_LEFT
         lbsr draw_rows
         ifdef PHASE2
@@ -190,13 +250,29 @@ render_initial
         lda #1
         sta COMP_FORCE
         lbsr doors_active
+        ifdef PHASE3
+        ldu #DOOR_STATE
+        ldx #DOOR_RENDER_STATE
+initial_latch_doors
+        ldd ,u++
+        std ,x++
+        cmpx #DOOR_RENDER_STATE+288
+        blo initial_latch_doors
+        endc
         lbsr compose_doors
 initial_hud
         lbsr hud_draw
         bcs initial_hud
+        ifdef PHASE3
+        lda #1
+        sta P3_HUD_READY
+        endc
         endc
         rts
 vblank_irq
+        ifdef PHASE3
+        lbra p3_vblank
+        else
         lda GIME_IRQ
         bita #8
         beq vblank_done
@@ -225,6 +301,12 @@ vblank_not_late
         std $FF9D
         ldd DRAW_SCROLL
         std FRONT_SCROLL
+        ifdef PHASE3
+        tst GAME_STATE
+        bne owner_scroll_done
+        tst LIFECYCLE_PAINT
+        bne owner_scroll_done
+        endc
         tst FRONT_OWNER
         bne owner_b_scroll
         std OWNER_SCROLL_A
@@ -245,18 +327,34 @@ vblank_pending
         inc PENDING
 vblank_done
         rti
+        endc
         include "scroll.s"
         ifdef PHASE2
         include "input.s"
         include "doors.s"
         include "compositor.s"
         include "hud.s"
+        ifdef PHASE3
+        include "phase3_render.s"
+        include "phase3_address.s"
+        include "phase3_ring.s"
+        include "phase3_sprites.inc"
+SHUTTER_OPENING_IDS equ PHASE3_SHUTTER_OPENING_IDS
+SHUTTER_OPENING_DURATIONS equ PHASE3_SHUTTER_OPENING_DURATIONS
+SHUTTER_CLOSING_IDS equ PHASE3_SHUTTER_CLOSING_IDS
+SHUTTER_CLOSING_DURATIONS equ PHASE3_SHUTTER_CLOSING_DURATIONS
+        else
         include "phase2_sprites.inc"
         include "phase2_hud.inc"
+        endc
         endc
 palette
         includebin "gime_palette.bin"
 row_table
         include "rows.inc"
 resident_end
+        ifdef PHASE3
+        fill $00,P3_FIRQ_VECTOR-*
+        jmp p3_timer_firq
+        endc
         fill $00,$E000-*

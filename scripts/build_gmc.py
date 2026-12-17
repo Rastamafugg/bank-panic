@@ -15,7 +15,9 @@ SOURCE = ROOT / 'src/game'
 WORK = ROOT / 'build/bankp-game'
 ASSETS = ROOT / 'build/phase1-assets'
 PHASE2_ASSETS = ROOT / 'build/phase2-assets'
+PHASE3_ASSETS = ROOT / 'build/phase3-assets'
 BUILD_PHASE = 1
+VISITOR_TEST_BOOT = False
 SIGNATURES = [b'P0', b'P1', b'P2', b'P3']
 
 
@@ -31,7 +33,10 @@ def checksum(data):
 def assemble(name):
     base = WORK / name
     subprocess.run(['lwasm', '-9', '-fraw', f'-I{SOURCE}', f'-I{WORK}', f'-I{ASSETS}',
-                    *(['-DPHASE2'] if BUILD_PHASE == 2 else []), f'-I{PHASE2_ASSETS}',
+                    *(['-DPHASE2'] if BUILD_PHASE >= 2 else []),
+                    *(['-DPHASE3'] if BUILD_PHASE == 3 else []),
+                    *(['-DVISITOR_TEST_BOOT'] if VISITOR_TEST_BOOT and name == 'gameplay' else []),
+                    f'-I{PHASE2_ASSETS}', f'-I{PHASE3_ASSETS}',
                     f'--map={base}.map', f'--symbol-dump={base}.sym',
                     f'--output={base}.bin', str(SOURCE / f'{name}.s')], check=True)
     symbols = {name: int(value, 16) for name, value in re.findall(
@@ -81,23 +86,29 @@ def compile_alpha_blitters():
     (WORK/'phase2_alpha.inc').write_text('\n'.join(lines)+'\n')
 
 
-def build(ff44=False, compile_assets=True, phase=1):
-    global BUILD_PHASE
-    if phase not in (1, 2):
-        raise ValueError("phase must be 1 or 2")
+def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
+    global BUILD_PHASE, VISITOR_TEST_BOOT, WORK
+    if phase not in (1, 2, 3):
+        raise ValueError("phase must be 1, 2 or 3")
+    if visitor_test and (phase != 3 or ff44):
+        raise ValueError('visitor test requires Phase 3 and the canonical bank register')
     BUILD_PHASE = phase
+    VISITOR_TEST_BOOT = bool(visitor_test)
+    WORK = ROOT / ('build/bankp-visitor-test' if visitor_test else 'build/bankp-game')
     WORK.mkdir(parents=True, exist_ok=True)
     if compile_assets:
         subprocess.run([sys.executable, str(ROOT / 'scripts/compile_phase1_assets.py')], check=True)
-    if compile_assets and phase == 2:
+    if compile_assets and phase >= 2:
         subprocess.run([sys.executable, str(ROOT / 'scripts/compile_phase2_assets.py')], check=True)
+    if compile_assets and phase == 3:
+        subprocess.run([sys.executable, str(ROOT / 'scripts/compile_phase3_assets.py')], check=True)
     (WORK / 'rows.inc').write_text(''.join(
         f'        fcb ${8+y//15:02X}\n        fdb ${0xA000+(y%15)*544:04X},${0x2000+(y+56)*128+8:04X}\n'
         for y in range(168)))
     (WORK / 'blast.inc').write_text('\n'.join(
         '        pulu d,x,y\n        pshs d,x,y' + ('\n        leau -12,u' if i < 17 else '')
         for i in range(18)) + '\n')
-    if phase == 2:
+    if phase >= 2:
         lines = ['copy_clipped_row', '        ldb CLIP_WIDTH', '        lslb',
                  '        ldy #copy_width_table', '        jmp [b,y]', 'copy_width_table',
                  '        fdb ' + ','.join('copy_width_'+str(i) for i in range(25))]
@@ -111,7 +122,56 @@ def build(ff44=False, compile_assets=True, phase=1):
                 lines += [f'        lda {width-1},u', f'        sta {width-1},x']
             lines.append('        rts')
         (WORK / 'phase2_copy.inc').write_text('\n'.join(lines)+'\n')
-    if phase == 2:
+    if phase == 3:
+        # Derived runtime cache: three complete 2,688-byte poses per RAM page.
+        # No extra ROM graphics streams; leave all staging, screen and code owners intact.
+        cache_pages = [*range(0x1E,0x24),0x2A,0x2B,0x28,0x29,*range(0x31,0x34),0x35,0x36,0x37,*range(0x39,0x3E),0x14,0x15,0x17,0x18,0x19,0x1A,0x1B,0x30,0x25,0x26]
+        sprite_count = json.loads((PHASE3_ASSETS/'compile-manifest.json').read_text())['sprite_count']
+        assert len(cache_pages) == 31 and sprite_count <= 101, 'runtime sprite cache capacity exceeded'
+        # Exact duplicate images share an expanded slot. The four new native
+        # customer poses reuse slots whose public IDs now alias their originals.
+        assets=json.loads((ROOT/'assets/arcade/phase2-sprites.json').read_text())['sprites']+json.loads((ROOT/'assets/arcade/phase3-assets.json').read_text())['sprites']
+        # Stable aliases precede their consumers, so expansion never reads an
+        # overwritten source. Reclaim all eight exact duplicates, not four.
+        cache_slots=[];seen={}
+        for asset in assets:
+            key=asset['pixels']
+            if key not in seen:seen[key]=len(seen)
+            cache_slots.append(seen[key])
+        assert max(cache_slots)<len(cache_pages)*3
+        poster_slot=-1
+        poster_offset=0x1000
+        (WORK/'phase3_poster_cache.inc').write_text(
+            'PHASE3_POSTER_CACHE_PAGE equ $27\n'
+            'PHASE3_POSTER_CACHE_ADDR equ $B000\n'
+            'PHASE3_POSTER_BUILD_ADDR equ $3000\n')
+        animations=json.loads((ROOT/'assets/arcade/phase3-animations.json').read_text())
+        bomb=next(a for a in animations['animations'] if a['id']=='bomb-burning-fuse')
+        bomb_id=bomb['base_sprite_id'];fuse_x,fuse_y=bomb['overlay_position']
+        assert fuse_x%2==0, 'fuse must align to a 4bpp byte'
+        fuse_address=0x2000+cache_slots[bomb_id]%3*2688+fuse_y*24+fuse_x//2
+        (WORK/'phase3_fuse_cache.inc').write_text(
+            f'BOMB_CACHE_PAGE equ ${cache_pages[cache_slots[bomb_id]//3]:02X}\n'
+            f'BOMB_CACHE_ADDR equ ${fuse_address:04X}\n'
+            f'BOMB_FUSE_X_BYTES equ {fuse_x//2}\n')
+        (WORK/'phase3_expanded.inc').write_text('PHASE3_EXPANDED_TABLE\n'+''.join(
+            f'        fcb ${cache_pages[cache_slots[i]//3]:02X}\n        fdb ${0xA000+cache_slots[i]%3*2688:04X}\n'
+            for i in range(sprite_count)))
+        (WORK/'phase3_shutter_expanded.inc').write_text('PHASE3_EXPANDED_TABLE\n'+''.join(
+            f'        fcb ${cache_pages[cache_slots[i]//3]:02X}\n        fdb ${0xA000+cache_slots[i]%3*2688:04X}\n'
+            for i in range(14)))
+        gameplay, gs = assemble('gameplay')
+        (WORK/'phase3_game.inc').write_text(''.join(
+            f'{name.upper()} equ ${gs[name]:04X}\n' for name in ('game_init','game_update')))
+        core, cs = assemble('core')
+        assert cs['core_used_end'] < 0xFEF4, 'core overlaps FIRQ trampoline'
+        exports = [k for k in cs if k.startswith('PHASE3_') or k in ('lifecycle_refresh','hud_phase3_draw','hud_phase3_strip')]
+        (WORK/'phase3_core.inc').write_text(''.join(f'{k.upper()} equ ${cs[k]:04X}\n' for k in exports))
+        resident, rs = assemble('main')
+        assert rs['resident_end'] < rs['P3_FIRQ_VECTOR'], 'resident overlaps FIRQ vector'
+        assert gs['gameplay_used_end'] < 0xFEF4, 'gameplay overlaps FIRQ trampoline'
+        assert gs['gameplay_used_end'] < 0xFE00, 'gameplay overlaps fixed physical-$3F vector page'
+    elif phase == 2:
         compile_alpha_blitters()
         core, cs = assemble('core')
         (WORK/'phase2_core.inc').write_text(''.join(
@@ -129,6 +189,13 @@ def build(ff44=False, compile_assets=True, phase=1):
         catalog = json.loads((PHASE2_ASSETS / 'compile-manifest.json').read_text())
         inputs += [(Path(p['file']).stem, p['physical_page'],
                     (PHASE2_ASSETS / p['file']).read_bytes()) for p in catalog['pages']]
+    if phase == 3:
+        inputs = [item for item in inputs if item[1] != 0x27]
+        catalog = json.loads((PHASE3_ASSETS / 'compile-manifest.json').read_text())
+        inputs += [(Path(p['file']).stem, p['physical_page'],
+                    (PHASE3_ASSETS / p['file']).read_bytes()) for p in catalog['pages']]
+        inputs += [('gameplay', 0x34, gameplay)]
+    assert all(page < 0x3C for _, page, _ in inputs), 'TY=0 staging page overlaps cartridge'
     streams = []
     for name, page, raw in inputs:
         compressed = gmc_zx0.compress_zx0(raw)
@@ -151,18 +218,59 @@ def build(ff44=False, compile_assets=True, phase=1):
     offsets = [len(bootstrap), 0, 0, 0]
     segments = [dict(bank=0, name='bootstrap', offset=0, bytes=len(bootstrap))]
     # Spread streams across all banks, keeping the reserved signature hole clear.
-    for i, s in enumerate(streams):
+    packing_order=list(enumerate(streams))
+    if phase>=2:packing_order.sort(key=lambda pair:(-pair[1]['bytes'],pair[0]))
+    if phase==3:
+        # Keep both sides of every signature hole available. A crossing large
+        # stream must not permanently abandon a tail that smaller streams fit.
+        spans=[[b, len(bootstrap) if b==0 else 0, 0x1FFE] for b in range(4)]
+        spans += [[b,0x2000,0x3DFF] for b in range(4)]
+        # Tight builds can leave enough total space while best-fit fragments
+        # the eight signature-separated spans. Solve a deterministic subset
+        # partition instead; every stream remains whole and below $3DFF.
+        import random
+        rng=random.Random(0)
+        span_order=sorted(range(8),key=lambda k:-(spans[k][2]-spans[k][1]))
+        assignment=None
+        for attempt in range(4096):
+            remaining=list(range(len(packing_order)));candidate={}
+            rng.shuffle(remaining)
+            for si in span_order:
+                capacity=spans[si][2]-spans[si][1]
+                rows=[1];mask=(1<<(capacity+1))-1
+                for ri in remaining:
+                    rows.append((rows[-1]|(rows[-1]<<packing_order[ri][1]['bytes']))&mask)
+                value=rows[-1].bit_length()-1;chosen=[]
+                for k in range(len(remaining)-1,-1,-1):
+                    size=packing_order[remaining[k]][1]['bytes']
+                    can_skip=bool(rows[k]>>value&1)
+                    can_take=value>=size and bool(rows[k]>>(value-size)&1)
+                    if can_take and (not can_skip or rng.getrandbits(1)):
+                        chosen.append(remaining[k]);value-=size
+                for ri in chosen:candidate[ri]=si
+                remaining=[ri for ri in remaining if ri not in candidate]
+            if not remaining:
+                assignment=candidate
+                break
+        assert assignment is not None,'compressed streams exceed four readable GMC spans'
+    for packing_index,(i, s) in enumerate(packing_order):
         def placement(bank):
             offset = offsets[bank]
             if offset < 0x2000 and offset+s['bytes'] > 0x1FFE:
                 offset = 0x2000
             return offset
         candidates = [(i + 1) % 4] if phase == 1 else sorted(range(4), key=lambda b: offsets[b])
-        bank = next((b for b in candidates if placement(b)+s['bytes'] <= 0x3E00), None)
+        if phase==3:
+            span=spans[assignment[packing_index]]
+            assert span[1]+s['bytes']<=span[2]
+            bank=span[0] if span is not None else None
+        else:
+            bank = next((b for b in candidates if placement(b)+s['bytes'] <= 0x3DFF), None)
         assert bank is not None, 'compressed streams exceed four readable GMC banks'
-        offset = placement(bank)
+        offset = span[1] if phase==3 else placement(bank)
         s.update(bank=bank, offset=offset, end=offset+s['bytes']-1)
-        offsets[bank] = offset+s['bytes']
+        offsets[bank] = max(offsets[bank],offset+s['bytes'])
+        if phase==3:span[1]=offset+s['bytes']
         segments.append(dict(bank=bank, name=s['name'], offset=offset, bytes=s['bytes']))
     stream_table()
     final_bootstrap, bs = assemble('gmc_bootstrap')
@@ -181,8 +289,13 @@ def build(ff44=False, compile_assets=True, phase=1):
         banks.append(dict(bank=bank, bytes=sum(s['bytes'] for s in own),
                           highest_offset=max(s['offset']+s['bytes']-1 for s in own),
                           signature=SIGNATURES[bank].hex()))
-    suffix = '-ff44' if ff44 else ''
-    path = ROOT / f'build/bankp-game{suffix}.rom'
+    if visitor_test:
+        path = ROOT / 'build/bankp-visitor-test.rom'
+        manifest_path = ROOT / 'build/bankp-visitor-test-manifest.json'
+    else:
+        suffix = '-ff44' if ff44 else ''
+        path = ROOT / f'build/bankp-game{suffix}.rom'
+        manifest_path = ROOT / f'build/bankp-game{suffix}-manifest.json'
     path.write_bytes(image)
     relocated = {k: v-bs['loader_start']+0x300 for k, v in bs.items()
                  if bs['loader_start'] <= v < bs['loader_end']}
@@ -191,7 +304,14 @@ def build(ff44=False, compile_assets=True, phase=1):
                     readable_bank_bytes=0x3E00, banks=banks, streams=streams, segments=segments,
                     symbols=dict(boot=bs, loader=relocated, resident=rs, core=cs), ff44_mirror=ff44,
                     checksum_algorithm='Fletcher-16/modulo-255')
-    (ROOT / f'build/bankp-game{suffix}-manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
+    if visitor_test:
+        manifest['visitor_test'] = True
+    if phase == 3:
+        manifest['symbols']['gameplay'] = gs
+        manifest['runtime_sprite_cache'] = dict(pages=cache_pages, poses=sprite_count, slots=cache_slots, bytes_per_pose=2688, source='lossless Phase 3 base/patch reconstruction at startup; exact duplicate aliases')
+        manifest['runtime_sprite_cache']['poster_cache'] = dict(slot=poster_slot,
+            page=0x27,address=0xB000,bytes=12*256)
+    manifest_path.write_text(json.dumps(manifest, indent=2)+'\n')
     print(f'{path.name}: {manifest["rom_sha256"]}', flush=True)
     return manifest
 
@@ -200,6 +320,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ff44-mirror', action='store_true')
     parser.add_argument('--no-compile-assets', action='store_true')
-    parser.add_argument('--phase', type=int, choices=(1, 2), default=2)
+    parser.add_argument('--phase', type=int, choices=(1, 2, 3), default=2)
+    parser.add_argument('--visitor-test', action='store_true')
     args = parser.parse_args()
-    build(args.ff44_mirror, not args.no_compile_assets, args.phase)
+    build(args.ff44_mirror, not args.no_compile_assets, args.phase, args.visitor_test)

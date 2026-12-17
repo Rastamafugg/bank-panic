@@ -192,8 +192,8 @@
       "tile_height": 28,
       "preview_width": 256,
       "preview_height": 225,
-      "tmx_sha256": "8f1f151818e9cd405eeb5cd23c43d2d0e792fd340684b688ba0b5e3dfb5a613c",
-      "png_sha256": "dbbe16c534a54173153b15b8d81934edf6f4dbb40efad8f84fbd98c677f934fe"
+      "tmx_sha256": "2debebbae32fec1a734073adebd9d58be0a21bbc5bda69144727e4fda96e2aeb",
+      "png_sha256": "312e833069902d732c6d59856ce67567ae181846155844c88e48bb56f088985f"
     },
     {
       "name": "coco-player-hit",

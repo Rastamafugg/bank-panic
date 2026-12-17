@@ -1,3 +1,9 @@
+        ifdef PHASE3
+hud_draw
+        jmp HUD_PHASE3_DRAW
+hud_draw_strip
+        jmp HUD_PHASE3_STRIP
+        else
 ; Three independent cached cells per door, independently for A and B.
 hud_draw
         lda #4
@@ -119,3 +125,4 @@ hud_skip
         leax 1,x
         stx HUD_CACHE
         rts
+        endc

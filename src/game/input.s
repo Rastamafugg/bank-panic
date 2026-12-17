@@ -17,6 +17,17 @@ input_init
         rts
 input_scan
         clr INPUT_PHYSICAL
+        ifdef PHASE3
+        ; A complete input override owns this sample. Do not poll physical
+        ; option keys or the PIA matrix before replacing their result.
+        tst INPUT_OVERRIDE_EN
+        beq input_physical_scan
+        lda #$FF
+        sta $FF02
+        lda INPUT_OVERRIDE_VAL
+        lbra input_latch
+input_physical_scan
+        endc
         lda #1
         sta INPUT_BIT
         ldx #PHASE2_INPUT_TABLE
@@ -61,17 +72,68 @@ input_speed_three
 input_speed_done
         lda #$FF
         sta $FF02
+        ifdef PHASE3
+        ; E: PB5/PA0. Physical option input is disabled by test override.
+        tst INPUT_OVERRIDE_EN
+        bne input_easy_done
+        lda #$DF
+        sta $FF02
+        lda $FF00
+        bita #$01
+        bne input_easy_up
+        tst INPUT_EASY_HELD
+        bne input_easy_done
+        inc INPUT_EASY_HELD
+        lda EASY_MODE_OPT
+        eora #1
+        sta EASY_MODE_OPT
+        bra input_easy_done
+input_easy_up
+        clr INPUT_EASY_HELD
+input_easy_done
+        lda #$FF
+        sta $FF02
+        ; Enter: PB0/PA6. Space: PB7/PA3, either starts a new game.
+        lda #$FE
+        sta $FF02
+        lda $FF00
+        bita #$40
+        beq input_start_down
+        lda #$7F
+        sta $FF02
+        lda $FF00
+        bita #$08
+        bne input_start_up
+input_start_down
+        lda INPUT_PHYSICAL
+        ora #$20
+        sta INPUT_PHYSICAL
+input_start_up
+        lda #$FF
+        sta $FF02
+        endc
         lda INPUT_PHYSICAL
         tst INPUT_OVERRIDE_EN
         beq input_latch
         lda INPUT_OVERRIDE_VAL
 input_latch
+        ifdef PHASE3
+        anda #$3F
+        else
         anda #$1F
+        endc
         tfr a,b
         eora INPUT_HELD
         stb INPUT_HELD
         anda INPUT_HELD
         sta INPUT_EDGE
+        ifdef PHASE3
+        anda #3
+        beq input_no_move_edge
+        sta INPUT_MOVE_PENDING
+input_no_move_edge
+        lda INPUT_EDGE
+        endc
         anda #$1C
         ora INPUT_ACTION_PENDING
         sta INPUT_ACTION_PENDING
