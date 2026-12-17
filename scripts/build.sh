@@ -4,7 +4,7 @@ ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
 usage() {
-  echo "usage: bash scripts/build.sh {check-env|extract|check-assets|game-phase1|game-phase1-run|game-phase2|game-phase2-run|game-phase3|game-phase3-run|game-phase3-visitor-test|game|game-run}" >&2
+  echo "usage: bash scripts/build.sh {check-env|extract|check-assets|game-phase1|game-phase1-run|game-phase2|game-phase2-run|game-phase3|game-phase3-run|game-phase3-visitor-test|audio-phase4|audio-phase4-run|game|game-run}" >&2
 }
 
 version_line() {
@@ -109,6 +109,13 @@ PY
 }
 
 case "${1:-check-env}" in
+  audio-phase4)
+    python3 scripts/verify_phase4.py
+    ;;
+  audio-phase4-run)
+    python3 scripts/build_phase4_audio.py
+    exec xroar -machine coco3 -ram 512 -cart-type gmc -cart-rom "$ROOT/build/bankp-audio-tester.rom" -cart-autorun -tv-input rgb -ratelimit
+    ;;
   game-phase1)
     python3 scripts/compile_phase1_assets.py
     python3 scripts/build_gmc.py --phase 1 --no-compile-assets
