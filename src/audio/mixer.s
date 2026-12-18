@@ -190,6 +190,42 @@ own_clock
         lda 11,x
         sta MIX+8
 program
+        ifdef PHASE6
+        tst P6_SOUND_OFF
+        beq p6_mix
+        rts
+p6_mix
+        lda #4
+        suba P6_OPTIONS+5
+        beq p6_program
+        lsla
+        lsla
+        ldx #MIX+2
+p6_volume
+        pshs a
+        ldb ,x
+        andb #15
+        addb ,s+
+        cmpb #15
+        blo p6_level
+        ldb #15
+p6_level
+        pshs a
+        lda ,x
+        anda #$f0
+        pshs b
+        ora ,s+
+        sta ,x
+        puls a
+        cmpx #MIX+10
+        beq p6_program
+        leax 3,x
+        cmpx #MIX+11
+        blo p6_volume
+        leax -1,x
+        bra p6_volume
+        endc
+p6_program
         ldx #MIX
         ldy #OUTPUT
 send_tone

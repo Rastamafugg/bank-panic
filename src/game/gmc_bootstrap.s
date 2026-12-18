@@ -52,6 +52,13 @@ boot_next_bank
         blo boot_next_bank
         leau boot_stream_table,pcr
 boot_next_stream
+        ifdef PHASE6
+        ; ZX0 references the last three completed pages in $4000..$9FFF.
+        ldd GIME_PAR+3
+        std GIME_PAR+2
+        lda GIME_PAR+5
+        sta GIME_PAR+4
+        endc
         lda ,u+
         sta BANK_SELECT
         lda ,u+

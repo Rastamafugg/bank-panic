@@ -322,3 +322,34 @@ AUDIO_DIRTY equ $E4
 AUDIO_TICKS equ $E5
 AUDIO_SERVICE equ $7800
         endc
+
+        ifdef PHASE6
+; Directly after ten 16-byte ranking records.
+P6_CARD equ $08A0
+P6_ROW equ $08A1
+P6_CURSOR equ $08A2
+P6_TIME equ $08A3
+P6_OPTIONS equ $08A5
+P6_DEMO equ $08AE
+P6_REPEAT equ $08AF
+P6_PTR equ $08B0
+P6_KEYS equ $08B2
+P6_RANK equ $08B3
+P6_LETTERS equ $08B5
+P6_SOUND_OFF equ $08B8
+P6_OVER equ $08B9
+P6_LIMIT equ $08BA
+P6_DIVISOR equ $08BB ; low byte shares demo input during game over
+P6_INPUT equ $08BC
+P6_INTERACTIVE equ $08BD
+P6_PREV equ $08BF
+; 32 tile indexes followed by 32 optional glyph overrides.
+P6_ROW_BUFFER equ $08C0
+P6_ROW_END equ P6_ROW_BUFFER+64
+        iflt P6_ROW_BUFFER-P6_PREV-1
+        error "menu row overlaps menu state"
+        endc
+        ifgt P6_ROW_END-HUD3_CACHE_A
+        error "menu row overlaps HUD"
+        endc
+        endc

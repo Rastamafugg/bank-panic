@@ -62,6 +62,13 @@ p5_shadow
         lda #$34
         sta GIME_PAR+7
         jsr GAME_INIT
+        ifdef PHASE6
+        lda #15
+        sta GIME_PAR+4
+        jsr $8000
+        lda #22
+        sta GIME_PAR+4
+        endc
         ldd #PHASE3_TELLER
         std TELLER_RENDER_PTR
         ldd #p3_ring_copy

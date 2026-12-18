@@ -78,8 +78,8 @@ def live(m):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         port=sock.getsockname()[1]
-    pcm=WORK/'phase5-pcm.raw'
-    log=WORK/'phase5-audio.log'
+    pcm=WORK/f"phase{m['phase']}-pcm.raw"
+    log=WORK/f"phase{m['phase']}-audio.log"
     cmd=['xroar','-ui','null','-machine','coco3','-ram','512','-ram-init','random',
          '-cart-type','gmc','-cart-rom',str(ROM),'-cart-autorun','-gdb','-gdb-ip','127.0.0.1',
          '-gdb-port',str(port),'-trace-timing','-ao','sdl','-ao-format','s16le','-ao-rate','48000',
@@ -117,7 +117,13 @@ def live(m):
         g.point(s['slice_begin'])
         g.point(s['slice_end'])
         g.stop_at(s['slice_begin'])
-        frame()
+        if m['phase']==6:
+            for key in (32,0,32):
+                put('INPUT_OVERRIDE_VAL',key)
+                frame()
+            put('INPUT_OVERRIDE_VAL',0)
+        else:
+            frame()
         require(g.read(0x93,11)==refs[15][0],'HERO was not consumed')
         for _ in range(400):
             if not byte('GAME_STATE') and not byte('LIFECYCLE_PAINT') and byte('P3_HUD_READY'):
@@ -185,7 +191,7 @@ def live(m):
         proc.wait(timeout=5)
     trace=log.read_text()
     require('16-bit signed little-endian, stereo, 48000Hz' in trace,'SDL WAV format')
-    path=WORK/'phase5-xroar.wav'
+    path=WORK/f"phase{m['phase']}-xroar.wav"
     with wave.open(str(path),'wb') as w:
         w.setparams((2,2,48000,0,'NONE',''))
         w.writeframes(pcm.read_bytes())
@@ -256,6 +262,10 @@ def overlap(m):
         g.point(s['slice_end'])
         g.stop_at(s['slice_begin'])
         setbyte('INPUT_OVERRIDE_EN',1)
+        if m['phase']==6:
+            for key in (32,0,32,0):
+                setbyte('INPUT_OVERRIDE_VAL',key)
+                frame()
         for _ in range(400):
             if not byte('GAME_STATE') and not byte('LIFECYCLE_PAINT') and byte('P3_HUD_READY'):
                 break

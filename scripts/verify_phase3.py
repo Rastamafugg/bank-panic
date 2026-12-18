@@ -69,7 +69,7 @@ def offline(manifest):
     from validate_animations import validate
     _, animation_report = validate()
     original = ROM.read_bytes()
-    require(manifest['phase'] in (3,5), 'not Phase 3')
+    require(manifest['phase'] in (3,5,6), 'unsupported game phase')
     require(manifest['symbols']['resident']['resident_end']<0xDFF0,'resident overlaps fixed FIRQ vector')
     require(manifest['symbols']['core']['core_used_end']<0xFEF4,'core overlaps FIRQ trampoline')
     require(sum(b['bytes'] for b in manifest['banks'])<=63488,'readable ROM budget exceeded')
@@ -90,10 +90,13 @@ def offline(manifest):
         image=(WORK/(name+'.raw')).read_bytes()
         require(image[0x1ef4:0x1ef7]==bytes.fromhex('7edff0'),name+' FIRQ trampoline differs')
         require(image[0x1ff6:0x1ff8]==bytes.fromhex('fef4'),name+' FIRQ vector differs')
+    history=[]
     for stream in manifest['streams']:
         require(stream['page'] < 0x3C, 'unsafe TY=0 staging destination')
         start = stream['bank']*16384+stream['offset']
-        raw = gmc_zx0.decompress_zx0(original[start:start+stream['bytes']], 8192)
+        prefix=b''.join(history[max(3,len(history)-3):]) if manifest['phase']==6 else b''
+        raw = gmc_zx0.decompress_zx0(original[start:start+stream['bytes']], 8192, prefix=prefix)
+        history.append(raw)
         require(raw == (WORK/(stream['name']+'.raw')).read_bytes(), 'ZX0 round-trip differs')
     pages={s['page'] for s in manifest['streams']}
     require(set(range(0x14,0x1E)) | {0x2C,0x2D,0x2E,0x34} <= pages, 'missing Phase 3 pages')
@@ -225,13 +228,13 @@ def verify_xroar(manifest):
     for name in ('slice_trace_start','slice_trace_end','timing_trace_start','timing_trace_end',
                  'p3_vblank_clocked','p3_timer_top_write','p3_timer_bottom_write'):
         options += ['-trap',f'pc={s[name]:#x}','-trap-range','1-','-trap-trace-n','1']
-    process,log,port=platform.xroar_process(manifest,'phase'+str(manifest['phase']),True,options)
+    process,log,port=platform.xroar_process(manifest,'phase'+str(manifest['phase'])+'-gameplay',True,options)
     r=platform.GdbRemote(port,process,retry_interval=0.001)
     r.phase3_symbols=s
     samples=[];fixtures=[];counts={}
     def hud_page(record):
         data=reference_page(record['file'])
-        if manifest['phase']==5 and record['physical_page']==0x1d:
+        if manifest['phase']>=5 and record['physical_page']==0x1d:
             # Phase 3 put temporary sprite data after the final HUD byte.
             return data[:0x1c00]+bytes(1024)
         return data
@@ -399,7 +402,7 @@ def verify_xroar(manifest):
         strip_pages={page:platform.physical(r,page,1) for page in range(8,20)}
         for row in range(32):
             strip_row=120+row
-            page,offset=manifest['strip_rows'][strip_row] if manifest['phase']==5 else (8+strip_row//15,strip_row%15*544)
+            page,offset=manifest['strip_rows'][strip_row] if manifest['phase']>=5 else (8+strip_row//15,strip_row%15*544)
             for x in (36,144,252,360,468):
                 require(strip_pages[page][offset+x:offset+x+24]==teller[row*24:row*24+24],
                         f'baked teller row {row} byte {x} differs')
@@ -417,6 +420,16 @@ def verify_xroar(manifest):
         r.point(s['main_ready'],False)
         put('INPUT_OVERRIDE_EN',1)
         r.point(s['slice_begin']);r.point(s['slice_end']);r.stop_at(s['slice_begin'])
+        def press6(key):
+            put('INPUT_OVERRIDE_VAL',key)
+            refresh('lifecycle')
+            put('INPUT_OVERRIDE_VAL',0)
+            refresh('lifecycle')
+        if manifest['phase']==6:
+            fixture('cold Title',byte('P6_CARD')==1)
+            press6(32)
+            fixture('interactive level select',byte('P6_CARD')==5)
+            press6(32)
         # New games play the ROM sheriff intro before the existing start card.
         fixture('new game enters HERO state 6',byte('GAME_STATE')==6)
         from compile_phase1_assets import pack
@@ -1271,6 +1284,14 @@ def verify_xroar(manifest):
                     expected[start+right-4:start+right]=source[start+80:start+84]
             fixture(f'Game Over rescroll step {step} restores clean ribbon edges',byte('GAMEOVER_STEP')==step
                     and all(frame[y*128+36:y*128+84]==expected[y*128+36:y*128+84] for y in range(80,104)))
+        if manifest['phase']==6:
+            refresh('lifecycle')
+            fixture('qualifying score enters initials',byte('P6_CARD')==7)
+            for key in (2,32,2,2,32,32):
+                press6(key)
+            fixture('ranked initials BCA',byte('P6_CARD')==6 and r.read(s['HIGH_SCORE_TABLE']+8,3)==b'BCA')
+            for key in (32,32,32):
+                press6(key)
         refresh('lifecycle');fixture('Enter restarts after Game Over',byte('GAME_STATE')==6 and byte('GAME_LIVES')==3 and score()==0)
         for lives in (3,2,1,4,6,7):
             reset();put('GAME_LIVES',lives);put('GAME_STATE',1);put('LIFECYCLE_TILE',0,2)
@@ -1506,7 +1527,7 @@ def verify_xroar(manifest):
         closed_pixels=b''.join(closed_frame[(64+y)*128+16:(64+y)*128+40] for y in range(112))
         def door_pixels():
             # Read only the 24 bytes that are compared on each shutter row.
-            if manifest['phase']==5 and not byte('ACTIVE_HOFF'):
+            if manifest['phase']>=5 and not byte('ACTIVE_HOFF'):
                 saved=r.read(0xffa5,1)
                 data=bytearray()
                 for y in range(64,176):
@@ -2050,6 +2071,13 @@ def verify_xroar(manifest):
         for _ in range(26):
             refresh('lifecycle')
             if byte('GAME_STATE')==6:break
+        if manifest['phase']==6:
+            put('INPUT_OVERRIDE_VAL',0)
+            refresh('lifecycle')
+            if byte('P6_CARD')==7:
+                for _ in range(3):press6(32)
+            fixture('easy persists through rankings',byte('P6_CARD')==6 and byte('EASY_MODE_OPT')==1)
+            for _ in range(3):press6(32)
         fixture('easy option persists across Game Over restart and round reset',byte('EASY_MODE_OPT')==1 and byte('GAME_STATE')==6)
         reset();put('ANIMATION_FREEZE',1)
         put('LIFECYCLE_PAINT',3);put('LIFECYCLE_TILE',0,2);put('LIFECYCLE_OWNER',0)
@@ -2078,7 +2106,7 @@ def verify_xroar(manifest):
             cache=platform.physical(r,manifest['runtime_sprite_cache']['pages'][slot//3],1)
             fixture(f'reclaimed cache slot {i} remains exact after fixtures',cache[slot%3*2688:slot%3*2688+2688]==decode(i))
         counts={name:word(name) for name in ('VBLANK_COUNT','COMMIT_COUNT','HOLD_COUNT','MISSED_COMMIT_COUNT')}
-        if manifest['phase']==5:
+        if manifest['phase']>=5:
             counts['audio_ticks']=word('AUDIO_TICKS')
             counts['skipped_work']=counts['VBLANK_COUNT']-1-len(samples)
             counts['intentional_holds']=counts['HOLD_COUNT']-counts['MISSED_COMMIT_COUNT']
@@ -2112,10 +2140,10 @@ def verify_xroar(manifest):
     require(handoff,'handoff missing')
     require(not any(v[1].endswith('ff40') for v in records[handoff[-1]+1:]),'post-handoff bank write')
     psg=[v for v in records if v[1]=='b7ff41']
-    require([v[2] for v in (psg[:8] if manifest['phase']==5 else psg)]==[0x9F,0xBF,0xDF,0xFF]*2,'cold mute sequence differs')
+    require([v[2] for v in (psg[:8] if manifest['phase']>=5 else psg)]==[0x9F,0xBF,0xDF,0xFF]*2,'cold mute sequence differs')
     gap=min(b[3]-a[3] for a,b in zip(psg,psg[1:]))/14.31818
     require(gap>=8,'PSG spacing below eight microseconds')
-    if manifest['phase']==5:
+    if manifest['phase']>=5:
         require(len(psg)>8 and all(v[0]==manifest['symbols']['audio']['write'] for v in psg[8:]),
                 'missing live mixer or unexpected PSG writer')
         require(min(b[3]-a[3] for a,b in zip(psg,psg[1:]))>=120,'PSG gap under 15 fast cycles')
@@ -2378,11 +2406,16 @@ emu.register_frame_done(function()
  key(keys[step][1],keys[step][2]):set_value(1)
 end)
 '''
-    wav = WORK/'phase5-mame.wav'
-    if manifest['phase']==5:
+    if manifest['phase']==6:
+        from phase6_checks import mame_menu
+        lua=mame_menu(lua,s,WORK)
+    wav = WORK/f"phase{manifest['phase']}-mame.wav"
+    if manifest['phase']>=5:
         lua=lua.replace("local function key",'''cpu:debug():wpset(p,'w',0xff41,1,'1','printf "PSG %d %d",totalcycles,wpdata; g')
 local function key''').replace("if line:sub(1,7)=='RASTER '","if line:sub(1,4)=='PSG ' or line:sub(1,7)=='RASTER '")
     snapshot = WORK / f"phase{manifest['phase']}-mame-snap.png"
+    if manifest['phase']==6:
+        snapshot=WORK/'phase6-gameplay-snap.png'
     snapshot.unlink(missing_ok=True)
     lua = lua.replace('SNAPSHOT', json.dumps(str(snapshot)))
     with tempfile.TemporaryDirectory(dir=WORK, prefix='mame-phase3-') as temp:
@@ -2391,7 +2424,7 @@ local function key''').replace("if line:sub(1,7)=='RASTER '","if line:sub(1,4)==
         probe = directory/'probe.lua'; probe.write_text(lua)
         result = subprocess.run(['mame','coco3','-ext','games_master','-cart',str(ROM),
             '-ramsize','512K','-rompath',str(Path.home()/'mame/roms'),'-skip_gameinfo',
-            '-video','none',*(['-wavwrite',str(wav)] if manifest['phase']==5 else ['-sound','none']),'-nothrottle','-debug','-debugger','none',
+            '-video','none',*(['-wavwrite',str(wav)] if manifest['phase']>=5 else ['-sound','none']),'-nothrottle','-debug','-debugger','none',
             '-autoboot_delay','0','-autoboot_script',str(probe),'-cfg_directory',str(directory),
             '-nvram_directory',str(directory),'-seconds_to_run','90'],
             capture_output=True,text=True,timeout=120,env=dict(os.environ,SDL_AUDIODRIVER='dummy'),cwd=ROOT)
@@ -2428,7 +2461,7 @@ local function key''').replace("if line:sub(1,7)=='RASTER '","if line:sub(1,4)==
     raster=raster_timing([(line[1],int(line[2]),len(line)>3 and int(line[3])==0x20)
                           for line in lines if line[:1]==['RASTER']])
     sound={}
-    if manifest['phase']==5:
+    if manifest['phase']>=5:
         from verify_phase4 import signal
         writes=[int(line[1]) for line in lines if line[:1]==['PSG']]
         require(len(writes)>8,'MAME missing runtime PSG')

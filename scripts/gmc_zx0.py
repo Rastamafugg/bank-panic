@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_EXPANDED = 64 * 1024 * 1024
 
 
-def decompress_zx0(data: bytes, expanded_length=None) -> bytes:
+def decompress_zx0(data: bytes, expanded_length=None, *, prefix=b'') -> bytes:
     """Decode classic forward ZX0; reject truncation, bad matches and trailing bytes.
 
     expanded_length optionally imposes an exact destination size. Otherwise a
@@ -26,7 +26,8 @@ def decompress_zx0(data: bytes, expanded_length=None) -> bytes:
         raise ValueError("invalid ZX0 expanded length")
     limit = MAX_EXPANDED if expanded_length is None else expanded_length
     cursor = mask = bits = 0
-    output = bytearray()
+    output = bytearray(prefix)
+    limit += len(prefix)
 
     def byte():
         nonlocal cursor
@@ -67,9 +68,9 @@ def decompress_zx0(data: bytes, expanded_length=None) -> bytes:
         if new_offset:
             high = elias()
             if high == 256:
-                if cursor != len(data) or (expanded_length is not None and len(output) != expanded_length):
+                if cursor != len(data) or (expanded_length is not None and len(output) != expanded_length + len(prefix)):
                     raise ValueError("ZX0 length or trailing source mismatch")
-                return bytes(output)
+                return bytes(output[len(prefix):])
             if high > 255:
                 raise ValueError("invalid ZX0 offset")
             low = byte()
@@ -84,7 +85,7 @@ def decompress_zx0(data: bytes, expanded_length=None) -> bytes:
         literals = not bit()
 
 
-def compress_zx0(data: bytes, *, use_cache=True) -> bytes:
+def compress_zx0(data: bytes, *, use_cache=True, prefix=b'') -> bytes:
     """Compress to classic forward ZX0 and verify every result independently."""
     if not isinstance(data, bytes):
         raise TypeError("ZX0 input must be bytes")
@@ -105,23 +106,23 @@ def compress_zx0(data: bytes, *, use_cache=True) -> bytes:
         subprocess.run(["cc", "-O2", *[str(source_dir / name) for name in
                         ("zx0.c", "memory.c", "optimize.c", "compress.c")],
                         "-o", str(executable)], check=True)
-    digest = hashlib.sha256(data).hexdigest()
+    digest = hashlib.sha256((len(prefix).to_bytes(2,'big')+prefix if prefix else b'')+data).hexdigest()
     cached = source_dir / (digest + ".zx0")
     if use_cache and cached.exists():
         packed = cached.read_bytes()
         try:
-            if decompress_zx0(packed, len(data)) == data:
+            if decompress_zx0(packed, len(data), prefix=prefix) == data:
                 return packed
         except ValueError:
             pass
     with tempfile.TemporaryDirectory(dir=directory) as temporary:
         raw = Path(temporary) / "input.bin"
         output = Path(temporary) / "output.zx0"
-        raw.write_bytes(data)
-        subprocess.run([str(executable), "-c", "-f", str(raw), str(output)],
+        raw.write_bytes(prefix+data)
+        subprocess.run([str(executable), "-c", "-f", *([f"+{len(prefix)}"] if prefix else []), str(raw), str(output)],
                        check=True, stdout=subprocess.DEVNULL)
         packed = output.read_bytes()
-    if decompress_zx0(packed, len(data)) != data:
+    if decompress_zx0(packed, len(data), prefix=prefix) != data:
         raise ValueError("ZX0 round trip differs")
     cached.write_bytes(packed)
     return packed

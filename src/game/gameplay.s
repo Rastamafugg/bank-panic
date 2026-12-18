@@ -348,7 +348,15 @@ p3_hit_test_next
 p3_hit_normal
         dec GAME_LIVES
         bne p3_next_round
+        ifdef PHASE6
+        clr P6_RANK
+        tst P6_DEMO
+        bne p6_skip_score
         lbsr game_high_scores
+p6_skip_score
+        else
+        lbsr game_high_scores
+        endc
         lda #5
         lbsr game_screen
         lda #3
@@ -359,7 +367,11 @@ p3_wait_start
         bne p3_wait_start_input
         tst GAMEOVER_STEP
         lbne game_return
+        ifdef PHASE6
+        rts
+        else
         bra p3_new_game
+        endc
 p3_wait_start_input
         lda INPUT_EDGE
         bita #$20
@@ -377,6 +389,9 @@ p3_new_score
         bne p3_new_score
         clr EXTRA_COUNT
         clr LIFE_THRESHOLD_INDEX
+        ifdef PHASE6
+        rts
+        else
         lda #3
         sta GAME_LIVES
         lda #1
@@ -385,6 +400,7 @@ p3_new_score
         lbsr game_reset_round
         lda #6
         lbra game_screen
+        endc
 p3_hero_next
         inc HERO_STAGE
         lda HERO_STAGE
@@ -521,6 +537,10 @@ p3_bomb_timeout_kill
         sta FAILURE_REASON
         lda #12
         lbsr game_sfx
+        ifdef PHASE6
+        tst P6_DEMO
+        lbne game_return
+        endc
         ; Bomb expiry also presents its full cutscene in Visitor Test Mode.
         lda #4
         lbra game_screen
@@ -2147,6 +2167,10 @@ p3_deposit_existing
         rts
 
 game_lose_life
+        ifdef PHASE6
+        tst P6_DEMO
+        bne p3_loss_return
+        endc
         tst VISITOR_TEST_MODE
         bne p3_loss_return
         tst GAME_STATE
@@ -2206,6 +2230,10 @@ p3_score_saturate
         decb
         bne p3_score_saturate
 p3_score_hi
+        ifdef PHASE6
+        tst P6_DEMO
+        lbne p3_score_done
+        endc
         ldx #SCORE_DIGITS
         ldy #HI_DIGITS
         lbsr game_compare_score
@@ -2358,6 +2386,13 @@ p3_hs_shift_byte
         leax -32,x
         bra p3_hs_shift
 p3_hs_write
+        ifdef PHASE6
+        ; Includes a tenth-place insertion, where no rows move.
+        stu P6_RANK
+        ldd VBLANK_COUNT
+        subd P6_TIME
+        std P6_TIME
+        endc
         ldx #SCORE_DIGITS
         ldb #7
 p3_hs_score

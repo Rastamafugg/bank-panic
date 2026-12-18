@@ -54,11 +54,17 @@ class GdbRemote:
         require(prefix == b"$", "GDB did not reply to {!r}: {!r}".format(command, prefix))
         reply = bytearray()
         while True:
-            value = self.stream.read(1)
-            require(value, "truncated GDB packet for {!r}".format(command))
-            if value == b"#":
+            # Parse buffered chunks. The checksum still covers every byte
+            # and bytes past the packet delimiter stay in the input stream.
+            chunk = self.stream.peek(1)
+            if not chunk:
+                raise RuntimeError("truncated GDB packet for {!r}".format(command))
+            end = chunk.find(b"#")
+            if end >= 0:
+                reply.extend(self.stream.read(end))
+                self.stream.read(1)
                 break
-            reply.extend(value)
+            reply.extend(self.stream.read(len(chunk)))
         checksum = int(self.stream.read(2), 16)
         require(checksum == (sum(reply) & 255), "GDB checksum mismatch for {!r}".format(command))
         self.connection.sendall(b"+")
@@ -364,7 +370,7 @@ end,'bankp-phase1')
     probe = probe.replace('BANKP_true', 'BANKP_NEGATIVE').replace('BANKP_false', 'BANKP_NEGATIVE')
     with tempfile.TemporaryDirectory(dir=WORK, prefix='mame-') as tmp:
         directory = Path(tmp)
-        machine = 'coco3' if manifest['phase']==5 else 'coco3h'
+        machine = 'coco3' if manifest['phase']>=5 else 'coco3h'
         (directory / (machine+'.cfg')).write_text('<mameconfig version="10"><system name="coco3h"><input><port tag=":beckerport" type="CONFIG" mask="1" defvalue="1" value="0"/></input></system></mameconfig>'.replace("coco3h",machine))
         lua = directory / 'probe.lua'
         lua.write_text(probe)

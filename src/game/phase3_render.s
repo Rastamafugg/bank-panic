@@ -1,6 +1,28 @@
 ; Fixed resident trampoline always restores PAR7 before core/IRQ-facing helpers.
 phase3_refresh
         lbsr input_scan
+        ifdef PHASE6
+        tst P6_CARD
+        bne p6_call
+        tst P6_DEMO
+        bne p6_call
+        lda GAME_STATE
+        cmpa #5
+        bne p6_play
+p6_call
+        lda #15
+        sta GIME_PAR+4
+        lda #$34
+        sta GIME_PAR+7
+        jsr $8003
+        lda #CORE_PAGE
+        sta GIME_PAR+7
+        lda #22
+        sta GIME_PAR+4
+        bcc p6_play
+        rts
+p6_play
+        endc
         lda LIFECYCLE_PAINT
         cmpa #3
         beq phase3_no_tick

@@ -112,13 +112,91 @@ input_start_up
         lda #$FF
         sta $FF02
         endc
+        ifdef PHASE6
+        tst P6_CARD
+        bne p6_arrows
+        tst P6_OPTIONS+6
+        lbeq p6_no_arrows
+        tst P6_DEMO
+        lbne p6_no_arrows
+        ; Left X uses the cartridge audio selector position (CA2 low,
+        ; CB2 high). Never switch the audio mux during analog sampling.
+        lda $ff21
+        pshs a
+        anda #$fb
+        sta $ff21
+        ldb #$fc
+        stb $ff20
+        ora #4
+        sta $ff21
+        lda $ff20
+        pshs a
+        anda #3
+        ora #80
+        sta $ff20
+        ldb #1
+        tst $ff00
+        bpl p6_axis
+        adda #96
+        sta $ff20
+        ldb #2
+        tst $ff00
+        bmi p6_axis
+        clrb
+p6_axis
+        puls a
+        sta $ff20
+        puls a
+        sta $ff21
+        lda $ff00
+        bita #2
+        bne p6_joy
+        lda #8
+        tstb
+        beq p6_fire
+        cmpb #1
+        bne p6_fire_right
+        lda #4
+        bra p6_fire
+p6_fire_right
+        lda #16
+p6_fire
+        tfr a,b
+p6_joy
+        stb INPUT_PHYSICAL
+        bra p6_no_arrows
+p6_arrows
+        lda #$F7
+        sta $FF02
+        lda $FF00
+        bita #8
+        bne p6_down
+        lda INPUT_PHYSICAL
+        ora #64
+        sta INPUT_PHYSICAL
+p6_down
+        lda #$EF
+        sta $FF02
+        lda $FF00
+        bita #8
+        bne p6_keys_done
+        lda INPUT_PHYSICAL
+        ora #128
+        sta INPUT_PHYSICAL
+p6_keys_done
+        lda #255
+        sta $FF02
+p6_no_arrows
+        endc
         lda INPUT_PHYSICAL
         tst INPUT_OVERRIDE_EN
         beq input_latch
         lda INPUT_OVERRIDE_VAL
 input_latch
         ifdef PHASE3
+        ifndef PHASE6
         anda #$3F
+        endc
         else
         anda #$1F
         endc

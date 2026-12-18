@@ -4,7 +4,7 @@ ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
 usage() {
-  echo "usage: bash scripts/build.sh {check-env|extract|check-assets|game-phase1|game-phase1-run|game-phase2|game-phase2-run|game-phase3|game-phase3-run|game-phase3-visitor-test|audio-phase4|audio-phase4-run|game-phase5|game-phase5-run|game-phase5-visitor-test|game|game-run|game-visitor-test}" >&2
+  echo "usage: bash scripts/build.sh {check-env|extract|check-assets|game-phase1|game-phase1-run|game-phase2|game-phase2-run|game-phase3|game-phase3-run|game-phase3-visitor-test|audio-phase4|audio-phase4-run|game-phase5|game-phase5-run|game-phase5-visitor-test|game-phase6|game-phase6-run|game-phase6-visitor-test|game|game-run|game-visitor-test}" >&2
 }
 
 version_line() {
@@ -108,6 +108,18 @@ print('AUDIO CHECK: 23/23 gzip files decompressed; compressed and uncompressed S
 PY
 }
 
+# Non-login WSL shells can find an OSS/Pulse-only XRoar before the
+# SDL-enabled installation. The disk capture gates require SDL2 audio.
+case "${1:-check-env}" in
+  audio-phase4|game-phase5|game-phase6|game)
+    if ! xroar -ao help 2>&1 | grep -qE '^[[:space:]]*sdl[[:space:]]' &&
+       [[ -x "$HOME/.local/bin/xroar" ]] &&
+       "$HOME/.local/bin/xroar" -ao help 2>&1 | grep -qE '^[[:space:]]*sdl[[:space:]]'; then
+      export PATH="$HOME/.local/bin:$PATH"
+    fi
+    ;;
+esac
+
 case "${1:-check-env}" in
   audio-phase4)
     python3 scripts/verify_phase4.py
@@ -152,16 +164,27 @@ case "${1:-check-env}" in
     python3 scripts/compile_phase3_assets.py
     python3 scripts/build_gmc.py --phase 3 --no-compile-assets --visitor-test
     ;;
-  game-phase5|game)
+  game-phase5)
     python3 scripts/build_gmc.py --phase 5
     python3 scripts/verify_phase5.py
     ;;
-  game-phase5-run|game-run)
+  game-phase5-run)
     python3 scripts/build_gmc.py --phase 5
     exec xroar -machine coco3 -ram 512 -cart-type gmc -cart-rom "$ROOT/build/bankp-game.rom" -cart-autorun -tv-input rgb -ratelimit
     ;;
-  game-phase5-visitor-test|game-visitor-test)
+  game-phase5-visitor-test)
     python3 scripts/build_gmc.py --phase 5 --visitor-test
+    ;;
+  game-phase6|game)
+    python3 scripts/build_gmc.py --phase 6
+    python3 scripts/verify_phase6.py
+    ;;
+  game-phase6-run|game-run)
+    python3 scripts/build_gmc.py --phase 6
+    exec xroar -machine coco3 -ram 512 -cart-type gmc -cart-rom "$ROOT/build/bankp-game.rom" -cart-autorun -tv-input rgb -ratelimit
+    ;;
+  game-phase6-visitor-test|game-visitor-test)
+    python3 scripts/build_gmc.py --phase 6 --visitor-test
     ;;
   check-env)
     check_env
