@@ -296,6 +296,15 @@ lifecycle_hit_values
         lbsr lifecycle_gameover_reveal
         bra lifecycle_values_done
 lifecycle_hit_card
+        ifdef PHASE5
+        cmpa #2
+        beq p5_bonus_tick
+        cmpa #3
+        bne lifecycle_values_done
+p5_bonus_tick
+        lda #10
+        sta AUDIO_EVENT
+        endc
 lifecycle_values_done
         ldd #0
         std LIFECYCLE_TILE
@@ -771,6 +780,11 @@ lifecycle_icon_clear_row
         sty P3_DEST
         ldd #0
 lifecycle_icon_clear_word
+        ifdef PHASE5
+        std ,x++
+        std ,x++
+        std ,x++
+        endc
         std ,x++
         cmpx P3_DEST
         blo lifecycle_icon_clear_word
@@ -880,9 +894,18 @@ lifecycle_gameover_reveal
         ldu #PHASE3_GAMEOVER_BANNER_ADDR
 lifecycle_ribbon_row
         pshs x
+        ifdef PHASE5
+        ldy #6
+        else
         ldy #24
+        endc
         ldd #$1111
 lifecycle_ribbon_clear
+        ifdef PHASE5
+        std ,x++
+        std ,x++
+        std ,x++
+        endc
         std ,x++
         leay -1,y
         bne lifecycle_ribbon_clear

@@ -5,59 +5,17 @@
 ; Scoped page $34. All returns go to fixed resident trampolines.
 game_init
         jmp game_initialize
-game_initialize_color_copy
-        ; Build the three 256-byte colour maps once at boot. Keeping their
-        ; 768 literal bytes out of page $34 also avoids the fixed $FE00 page.
-        ldx #p3_gameover_colors
-        ldy #$0E40
-        lda #3
-        sta P3_COUNTER
-p3_initialize_color_variant
-        lda ,x+
-        sta P3_TEMP
-        clrb
-p3_initialize_color_maps
-        stb P3_WIDTH
-        tfr b,a
-        lsra
-        lsra
-        lsra
-        lsra
-        bsr p3_color_nibble
-        lsla
-        lsla
-        lsla
-        lsla
-        sta P3_ROW
-        lda P3_WIDTH
-        anda #15
-        bsr p3_color_nibble
-        ora P3_ROW
-        sta ,y+
-        incb
-        bne p3_initialize_color_maps
-        dec P3_COUNTER
-        bne p3_initialize_color_variant
-        rts
-p3_color_nibble
-        cmpa #8
-        beq p3_color_replace
-        cmpa #9
-        beq p3_color_replace
-        cmpa #11
-        bne p3_color_return
-p3_color_replace
-        lda P3_TEMP
-p3_color_return
-        rts
-p3_gameover_colors
-        fcb 9,11,8
+        ifndef PHASE5
+        include "game_colors.s"
+        endc
 game_update
         jmp game_tick
 
 game_initialize
         lbsr p3_build_shutter_spans
+        ifndef PHASE5
         lbsr game_initialize_color_copy
+        endc
         ldx #GAME_STATE
         clra
 p3_init_clear
@@ -219,7 +177,12 @@ game_screen
         bne p3_screen_not_hero
         lda #14
         sta LIFECYCLE_TIMER
+        ifdef PHASE5
+        lda #15
+        lbra game_sfx
+        else
         rts
+        endc
 p3_screen_not_hero
         cmpa #4
         bne p3_screen_music
@@ -231,6 +194,16 @@ p3_screen_not_hero
         lda #12
         lbra game_sfx
 p3_screen_hit_sound
+        ifdef PHASE5
+        lda FAILURE_REASON
+        cmpa #2
+        beq p5_keep_failure
+        cmpa #1
+        beq p5_keep_failure
+        lda #$FE
+        lbsr game_music
+p5_keep_failure
+        endc
         lda #14
         sta LIFECYCLE_TIMER
         lda #6
@@ -252,6 +225,16 @@ game_music
         inc AUDIO_MUSIC_SEQUENCE
         rts
 game_sfx
+        ifdef PHASE5
+        cmpa #13
+        bne p5_event
+        sta AUDIO_ALARM
+p5_event
+        cmpa #5
+        bne p5_request
+        sta AUDIO_EVENT
+p5_request
+        endc
         sta AUDIO_PENDING_SFX
         inc AUDIO_SFX_SEQUENCE
         rts
@@ -1033,6 +1016,10 @@ p3_cd_idx_ok
 p3_normal_arrival_vtest
         lbsr p3_arrival_pose
 p3_normal_arrival_open
+        ifdef PHASE5
+        lda #8
+        lbsr game_sfx
+        endc
         lda #1
         sta TELLER_EVENT
         ldd 20,x
@@ -2142,6 +2129,10 @@ p3_customer_award
         bne p3_deposit_sound
         lbsr p3_deposit_unit
 p3_deposit_sound
+        ifdef PHASE5
+        lda #22
+        sta AUDIO_EVENT
+        endc
         lda #21
         lbra game_sfx
 p3_deposit_unit
@@ -2545,6 +2536,10 @@ p3_poster_pose
         sta 4,x
         lbra p3_door_next
 p3_customer_departed
+        ifdef PHASE5
+        lda #9
+        lbsr game_sfx
+        endc
         tst 9,x
         lbne p3_start_close
         lda GAME_DIFFICULTY

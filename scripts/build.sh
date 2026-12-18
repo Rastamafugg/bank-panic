@@ -4,7 +4,7 @@ ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
 usage() {
-  echo "usage: bash scripts/build.sh {check-env|extract|check-assets|game-phase1|game-phase1-run|game-phase2|game-phase2-run|game-phase3|game-phase3-run|game-phase3-visitor-test|audio-phase4|audio-phase4-run|game|game-run}" >&2
+  echo "usage: bash scripts/build.sh {check-env|extract|check-assets|game-phase1|game-phase1-run|game-phase2|game-phase2-run|game-phase3|game-phase3-run|game-phase3-visitor-test|audio-phase4|audio-phase4-run|game-phase5|game-phase5-run|game-phase5-visitor-test|game|game-run|game-visitor-test}" >&2
 }
 
 version_line() {
@@ -135,22 +135,33 @@ case "${1:-check-env}" in
     python3 scripts/build_gmc.py --phase 2
     exec xroar -machine coco3 -ram 512 -cart-type gmc -cart-rom "$ROOT/build/bankp-game.rom" -cart-autorun -tv-input rgb
     ;;
-  game-phase3|game)
+  game-phase3)
     python3 scripts/compile_phase1_assets.py
     python3 scripts/compile_phase2_assets.py
     python3 scripts/compile_phase3_assets.py
     python3 scripts/build_gmc.py --phase 3 --no-compile-assets
     python3 scripts/verify_phase3.py
     ;;
-  game-phase3-run|game-run)
+  game-phase3-run)
     python3 scripts/build_gmc.py --phase 3
     exec xroar -machine coco3 -ram 512 -cart-type gmc -cart-rom "$ROOT/build/bankp-game.rom" -cart-autorun -tv-input rgb
     ;;
-  game-phase3-visitor-test|game-visitor-test)
+  game-phase3-visitor-test)
     python3 scripts/compile_phase1_assets.py
     python3 scripts/compile_phase2_assets.py
     python3 scripts/compile_phase3_assets.py
     python3 scripts/build_gmc.py --phase 3 --no-compile-assets --visitor-test
+    ;;
+  game-phase5|game)
+    python3 scripts/build_gmc.py --phase 5
+    python3 scripts/verify_phase5.py
+    ;;
+  game-phase5-run|game-run)
+    python3 scripts/build_gmc.py --phase 5
+    exec xroar -machine coco3 -ram 512 -cart-type gmc -cart-rom "$ROOT/build/bankp-game.rom" -cart-autorun -tv-input rgb -ratelimit
+    ;;
+  game-phase5-visitor-test|game-visitor-test)
+    python3 scripts/build_gmc.py --phase 5 --visitor-test
     ;;
   check-env)
     check_env

@@ -98,6 +98,10 @@ p3_draw_regular
         std 114,x
         std 116,x
         std 118,x
+        ifdef PHASE5
+        ; Eight bytes per pair of pulls. U is discarded at the next row.
+        include "phase5_row.inc"
+        else
         ldd 0,u
         std 0,x
         ldd 2,u
@@ -210,6 +214,7 @@ p3_draw_regular
         std 108,x
         ldd 110,u
         std 110,x
+        endc
 p3_draw_row_done
         dec ROWS_LEFT
         lbne p3_draw_row
@@ -220,6 +225,18 @@ p3_draw_solid
         tfr x,d
         clrb
         tfr d,x
+        ifdef PHASE5
+        ; Fill both halves of the solid boundary without 128 auto-increments.
+        ldd #$2222
+        leax 16,x
+        ldy #8
+p5_fill_boundary
+        include "phase5_solid.inc"
+        leax 32,x
+        leay -1,y
+        bne p5_fill_boundary
+        leax -272,x
+        else
         ldy #16
         ldd #$2222
 p3_draw_solid_words
@@ -234,6 +251,7 @@ p3_draw_solid_words
         leay -1,y
         bne p3_draw_solid_words
         leax -256,x
+        endc
         ldd #0
         std ,x
         std 2,x
@@ -243,7 +261,11 @@ p3_draw_solid_words
         std 122,x
         std 124,x
         std 126,x
+        ifdef PHASE5
+        lbra p3_draw_row_done
+        else
         bra p3_draw_row_done
+        endc
 
 p3_stationary_refresh
         clr P3_ADMIT
@@ -476,6 +498,12 @@ p3_clear_edge
 
 p3_stream_sliver
         ldx #SLIVER_BUFFER
+        ifdef PHASE5
+        ldd SLIVER_WORLD
+        addd #$A000
+        tfr d,u
+        jsr $9500
+        else
         lda #8
         sta GIME_PAR+5
         ldd SLIVER_WORLD
@@ -500,6 +528,7 @@ p3_sliver_background
         sta SLIVER_Y
         bra p3_sliver_background
 p3_sliver_background_done
+        endc
         ldx #SLIVER_BUFFER
         ldd #$2222
         std ,x

@@ -69,7 +69,7 @@ def offline(manifest):
     from validate_animations import validate
     _, animation_report = validate()
     original = ROM.read_bytes()
-    require(manifest['phase'] == 3, 'not Phase 3')
+    require(manifest['phase'] in (3,5), 'not Phase 3')
     require(manifest['symbols']['resident']['resident_end']<0xDFF0,'resident overlaps fixed FIRQ vector')
     require(manifest['symbols']['core']['core_used_end']<0xFEF4,'core overlaps FIRQ trampoline')
     require(sum(b['bytes'] for b in manifest['banks'])<=63488,'readable ROM budget exceeded')
@@ -77,7 +77,7 @@ def offline(manifest):
             'scoped gameplay overlaps GIME fixed physical-$3F vector page')
     require(len(original) == 65536, 'ROM length differs')
     require(hashlib.sha256(original).hexdigest() == manifest['rom_sha256'], 'ROM SHA differs')
-    build_gmc.build(phase=3, compile_assets=False)
+    build_gmc.build(phase=manifest['phase'], compile_assets=False)
     require(ROM.read_bytes() == original, 'deterministic rebuild differs')
     for bank in manifest['banks']:
         require(bank['highest_offset'] < 0x3DFF, 'bank ceiling exceeded')
@@ -225,10 +225,16 @@ def verify_xroar(manifest):
     for name in ('slice_trace_start','slice_trace_end','timing_trace_start','timing_trace_end',
                  'p3_vblank_clocked','p3_timer_top_write','p3_timer_bottom_write'):
         options += ['-trap',f'pc={s[name]:#x}','-trap-range','1-','-trap-trace-n','1']
-    process,log,port=platform.xroar_process(manifest,'phase3',True,options)
+    process,log,port=platform.xroar_process(manifest,'phase'+str(manifest['phase']),True,options)
     r=platform.GdbRemote(port,process,retry_interval=0.001)
     r.phase3_symbols=s
     samples=[];fixtures=[];counts={}
+    def hud_page(record):
+        data=reference_page(record['file'])
+        if manifest['phase']==5 and record['physical_page']==0x1d:
+            # Phase 3 put temporary sprite data after the final HUD byte.
+            return data[:0x1c00]+bytes(1024)
+        return data
     def byte(name): return r.read(s[name],1)[0]
     def word(name): return int.from_bytes(r.read(s[name],2),'big')
     def put(name,value,width=1): r.write(s[name],value.to_bytes(width,'big'))
@@ -388,12 +394,12 @@ def verify_xroar(manifest):
         for record in catalog['pages']:
             if record['physical_page'] in (0x1c,0x1d):
                 fixture(f'immutable packed page {record["physical_page"]:02x}',
-                        platform.physical(r,record['physical_page'],1)==reference_page(record['file']))
+                        platform.physical(r,record['physical_page'],1)==hud_page(record))
         teller=reference_bytes(catalog,next(v for v in catalog['hud'] if v['id']=='counter-teller'))
         strip_pages={page:platform.physical(r,page,1) for page in range(8,20)}
         for row in range(32):
             strip_row=120+row
-            page=8+strip_row//15;offset=strip_row%15*544
+            page,offset=manifest['strip_rows'][strip_row] if manifest['phase']==5 else (8+strip_row//15,strip_row%15*544)
             for x in (36,144,252,360,468):
                 require(strip_pages[page][offset+x:offset+x+24]==teller[row*24:row*24+24],
                         f'baked teller row {row} byte {x} differs')
@@ -1499,6 +1505,16 @@ def verify_xroar(manifest):
         closed_frame=platform.assets.render_phase1_reference_fb(424)
         closed_pixels=b''.join(closed_frame[(64+y)*128+16:(64+y)*128+40] for y in range(112))
         def door_pixels():
+            # Read only the 24 bytes that are compared on each shutter row.
+            if manifest['phase']==5 and not byte('ACTIVE_HOFF'):
+                saved=r.read(0xffa5,1)
+                data=bytearray()
+                for y in range(64,176):
+                    if not y%32:
+                        r.write(0xffa5,bytes([y//32]))
+                    data.extend(r.read(0xa010+(y%32)*256,24))
+                r.write(0xffa5,saved)
+                return bytes(data)
             frame=visible_frame_256(r)
             return b''.join(frame[(64+y)*128+16:(64+y)*128+40] for y in range(112))
         def composite(pose,shutter):
@@ -2056,12 +2072,18 @@ def verify_xroar(manifest):
         for record in catalog['pages']:
             if record['physical_page'] in (0x1c,0x1d):
                 fixture(f'packed page {record["physical_page"]:02x} remains immutable after fixtures',
-                        platform.physical(r,record['physical_page'],1)==reference_page(record['file']))
+                        platform.physical(r,record['physical_page'],1)==hud_page(record))
         for i in range(63,catalog['sprite_count']):
             slot=manifest['runtime_sprite_cache']['slots'][i]
             cache=platform.physical(r,manifest['runtime_sprite_cache']['pages'][slot//3],1)
             fixture(f'reclaimed cache slot {i} remains exact after fixtures',cache[slot%3*2688:slot%3*2688+2688]==decode(i))
         counts={name:word(name) for name in ('VBLANK_COUNT','COMMIT_COUNT','HOLD_COUNT','MISSED_COMMIT_COUNT')}
+        if manifest['phase']==5:
+            counts['audio_ticks']=word('AUDIO_TICKS')
+            counts['skipped_work']=counts['VBLANK_COUNT']-1-len(samples)
+            counts['intentional_holds']=counts['HOLD_COUNT']-counts['MISSED_COMMIT_COUNT']
+            require(counts['audio_ticks']==len(samples) and counts['skipped_work']==0,
+                    'missing audio/frame service '+str(counts))
         require((counts['COMMIT_COUNT']+counts['HOLD_COUNT'])&65535==counts['VBLANK_COUNT'],
                 'VBLANK commit/hold accounting differs')
     finally:
@@ -2090,9 +2112,13 @@ def verify_xroar(manifest):
     require(handoff,'handoff missing')
     require(not any(v[1].endswith('ff40') for v in records[handoff[-1]+1:]),'post-handoff bank write')
     psg=[v for v in records if v[1]=='b7ff41']
-    require([v[2] for v in psg]==[0x9F,0xBF,0xDF,0xFF]*2,'cold mute sequence differs')
+    require([v[2] for v in (psg[:8] if manifest['phase']==5 else psg)]==[0x9F,0xBF,0xDF,0xFF]*2,'cold mute sequence differs')
     gap=min(b[3]-a[3] for a,b in zip(psg,psg[1:]))/14.31818
     require(gap>=8,'PSG spacing below eight microseconds')
+    if manifest['phase']==5:
+        require(len(psg)>8 and all(v[0]==manifest['symbols']['audio']['write'] for v in psg[8:]),
+                'missing live mixer or unexpected PSG writer')
+        require(min(b[3]-a[3] for a,b in zip(psg,psg[1:]))>=120,'PSG gap under 15 fast cycles')
     errors=[]
     if counts['MISSED_COMMIT_COUNT']: errors.append('missed commits')
     if max(v for p in peaks.values() for v in p.values())>27000: errors.append('cycle ceiling exceeded')
@@ -2112,7 +2138,7 @@ def verify_xroar(manifest):
                 blue_dress_customer=dict(poses=[75,86,87,88,89],native_mirror_payload_bytes=0),
                 lifecycle_paint_vblanks=lifecycle_paint_vblanks,player_hit_vblanks=player_hit_vblanks,
                 scroll_pacing=scroll_pacing,visitor_test=variant_metrics,shutter_timing=shutter_timing,raster=raster,
-                peak_active_cycles=peaks,counts=counts,psg_min_gap_us=gap,post_handoff_ff40_writes=0,
+                peak_active_cycles=peaks,counts=counts,psg_min_gap_us=gap,psg_min_gap_cycles=round(gap*14.31818/8),psg_writes=len(psg),post_handoff_ff40_writes=0,
                 bank_signatures=4,black_scanline_224=True,guard_tails=True,event_ticks_per_fast_cycle=8)
 
 
@@ -2121,7 +2147,7 @@ def verify_mame(manifest):
     names = ('RUNTIME_READY','INPUT_OVERRIDE_EN','INPUT_PHYSICAL','INPUT_HELD',
              'SCROLL_BYTE','DOOR_STATE','VBLANK_COUNT','COMMIT_COUNT','MISSED_COMMIT_COUNT','SCROLL_SPEED_OPT','SHOT_COUNT','GAME_STATE',
              'slice_trace_start','slice_trace_end','timing_trace_start','timing_trace_end','BACK_OWNER','SCROLL_REMAINING','EASY_MODE_OPT','LIFECYCLE_TILE','COMP_STAGE','COMP_BAND','CLIP_WIDTH','ANIMATION_FREEZE',
-             'ACTIVE_HOFF','LIFECYCLE_PAINT','VISITOR_TEST_MODE','VISITOR_TEST_INDEX',
+             'ACTIVE_HOFF','LIFECYCLE_PAINT','VISITOR_TEST_MODE','VISITOR_TEST_INDEX','P3_HUD_READY',
              'INPUT_TEST_HELD','GAME_ROUND','GAME_DIFFICULTY','BOMB_DOOR','BOMB_FUSE','FAILURE_REASON',
              'p3_vblank_clocked','p3_timer_top_write','p3_timer_bottom_write')
     lua = 'local S={'+','.join(f'{k}={s[k]}' for k in names)+'}\n'
@@ -2352,7 +2378,11 @@ emu.register_frame_done(function()
  key(keys[step][1],keys[step][2]):set_value(1)
 end)
 '''
-    snapshot = WORK / 'phase3-mame-snap.png'
+    wav = WORK/'phase5-mame.wav'
+    if manifest['phase']==5:
+        lua=lua.replace("local function key",'''cpu:debug():wpset(p,'w',0xff41,1,'1','printf "PSG %d %d",totalcycles,wpdata; g')
+local function key''').replace("if line:sub(1,7)=='RASTER '","if line:sub(1,4)=='PSG ' or line:sub(1,7)=='RASTER '")
+    snapshot = WORK / f"phase{manifest['phase']}-mame-snap.png"
     snapshot.unlink(missing_ok=True)
     lua = lua.replace('SNAPSHOT', json.dumps(str(snapshot)))
     with tempfile.TemporaryDirectory(dir=WORK, prefix='mame-phase3-') as temp:
@@ -2361,12 +2391,12 @@ end)
         probe = directory/'probe.lua'; probe.write_text(lua)
         result = subprocess.run(['mame','coco3','-ext','games_master','-cart',str(ROM),
             '-ramsize','512K','-rompath',str(Path.home()/'mame/roms'),'-skip_gameinfo',
-            '-video','none','-sound','none','-nothrottle','-debug','-debugger','none',
+            '-video','none',*(['-wavwrite',str(wav)] if manifest['phase']==5 else ['-sound','none']),'-nothrottle','-debug','-debugger','none',
             '-autoboot_delay','0','-autoboot_script',str(probe),'-cfg_directory',str(directory),
             '-nvram_directory',str(directory),'-seconds_to_run','90'],
             capture_output=True,text=True,timeout=120,env=dict(os.environ,SDL_AUDIODRIVER='dummy'),cwd=ROOT)
     output = result.stdout+result.stderr
-    (WORK/'mame-phase3.log').write_text(output)
+    (WORK/f"mame-phase{manifest['phase']}.log").write_text(output)
     require(result.returncode == 0 and '[LUA ERROR]' not in output and 'assertion failed' not in output,
             'MAME failed: '+output[-2500:])
     lines = [line.split() for line in output.splitlines()]
@@ -2397,7 +2427,15 @@ end)
     if not (0 < peak_a <= 27000 and peak_b == 0): errors.append('active cycle ceiling exceeded')
     raster=raster_timing([(line[1],int(line[2]),len(line)>3 and int(line[3])==0x20)
                           for line in lines if line[:1]==['RASTER']])
-    return dict(status='fail' if errors else 'pass',errors=errors,
+    sound={}
+    if manifest['phase']==5:
+        from verify_phase4 import signal
+        writes=[int(line[1]) for line in lines if line[:1]==['PSG']]
+        require(len(writes)>8,'MAME missing runtime PSG')
+        gap=min(b-a for a,b in zip(writes,writes[1:]))
+        require(gap>=15,'MAME PSG spacing')
+        sound=dict(psg_writes=len(writes),psg_min_gap_cycles=gap,psg_min_gap_us=gap*8/14.31818,wav=signal(wav))
+    return dict(status='fail' if errors else 'pass',errors=errors,**sound,
                 physical_pia1_bindings=10,easy_toggle_presses=2,test_toggle_presses=6,override_enabled=False,keys=keys,
                 active_visitor_scrolling=True,test_toggle_during_bomb_explosion=True,guard_tails=True,black_scanline_224=True,
                 vblanks=vblanks,commits=commits,holds=vblanks-commits,missed=missed,
@@ -2415,7 +2453,7 @@ def verify_xroar_capture(manifest):
 def verify_visitor_boot(manifest):
     original=ROM.read_bytes()
     canonical_manifest=(ROOT/'build/bankp-game-manifest.json').read_bytes()
-    subprocess.run(['python3','scripts/build_gmc.py','--phase','3','--visitor-test'],cwd=ROOT,check=True)
+    subprocess.run(['python3','scripts/build_gmc.py','--phase',str(manifest['phase']),'--visitor-test'],cwd=ROOT,check=True)
     visitor=json.loads((ROOT/'build/bankp-visitor-test-manifest.json').read_text())
     require(ROM.read_bytes()==original and (ROOT/'build/bankp-game-manifest.json').read_bytes()==canonical_manifest,
             'visitor launcher modified canonical ROM/manifest')

@@ -61,11 +61,19 @@ phase3_no_tick
 phase3_restore_rows
         ldd SCROLL_BYTE
         std DRAW_SCROLL
+        ifdef PHASE5
+        lda #27
+        else
         lda #28
+        endc
         ldb LIFECYCLE_TILE+1
         cmpb #229
         bne phase3_restore_count
+        ifdef PHASE5
+        lda #25
+        else
         lda #20
+        endc
 phase3_restore_count
         sta ROWS_LEFT
         lbsr draw_rows
@@ -107,6 +115,9 @@ phase3_return
 ; Startup-only expansion. Three complete poses fit in each derived RAM page.
 ; Pass two reclaims $14/$15/$17..$1A; $16 remains the effects owner.
 phase3_expand_sprites
+        ifdef PHASE5
+        include "phase5_expand.s"
+        else
         clr GIME_PAR+1
         clr P3_EXPAND_INDEX
 phase3_expand_pose
@@ -177,6 +188,7 @@ phase3_relocate_hud
         std ,x++
         cmpx #PHASE3_HUD_TABLE+PHASE3_HUD_TABLE_BYTES
         blo phase3_relocate_hud
+        endc
         lbsr phase3_bake_tellers
         lbra PHASE3_BAKE_POSTERS
 
@@ -228,6 +240,7 @@ phase3_bake_row
         blo phase3_bake_row
         rts
 
+        ifndef PHASE5
 phase3_build_chain
         lda COMP_LAYER
         sta P3_POSE
@@ -363,6 +376,7 @@ phase3_swap_nibbles
         ora ,s+
         rts
 
+        endc
 ; Active rendering reads complete cache rows; all alpha applies to the final pose.
 phase3_sprite
         lbsr compose_geometry
@@ -539,7 +553,37 @@ phase3_atomic_visitor
         std COMP_MASK_PTR
         ldy #copy_width_table
         jsr PHASE3_ATOMIC_SETUP
+        ifdef PHASE5
+        ; Keep the shutter mapped across the band. PAR2 holds the visitor.
+        lda GIME_PAR+2
+        pshs a
+        lda P3_CHAIN
+        sta GIME_PAR+2
+        lda P3_CHAIN+3
+        sta GIME_PAR+5
+        lda COMP_SRC
+        suba #$60
+        sta COMP_SRC
+        endc
 phase3_atomic_row
+        ifdef PHASE5
+        ; Bytes under the opaque suffix need no visitor copy.
+        ldy COMP_RESTORE_PTR
+        ldd ,y++
+        sty COMP_RESTORE_PTR
+        sta COMP_TEMP
+        stb P3_CHAIN+8
+        ldu COMP_SRC
+        ldx #SPRITE_ROW_BUFFER
+        lslb
+        ldy #copy_width_table
+        jsr [b,y]
+        leau 24,u
+        stu COMP_SRC
+        ldu COMP_MASK_PTR
+        lda COMP_TEMP
+        ldb P3_CHAIN+8
+        else
         lda P3_CHAIN
         sta GIME_PAR+5
         ldu COMP_SRC
@@ -571,6 +615,7 @@ phase3_atomic_row
         sty COMP_RESTORE_PTR
         sta COMP_TEMP
         stb P3_CHAIN+8
+        endc
         leau a,u
         leax a,x
         subb COMP_TEMP
@@ -612,6 +657,10 @@ phase3_atomic_publish
         stx COMP_DST
         dec COMP_ROWS
         lbne phase3_atomic_row
+        ifdef PHASE5
+        puls a
+        sta GIME_PAR+2
+        endc
         rts
 ; Counter ownership is independent of visitor poses. Stationary changes restore
 ; sixteen rows per refresh; a complete repaint restores all visible bags.

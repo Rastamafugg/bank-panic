@@ -34,11 +34,12 @@ def assemble(name):
     base = WORK / name
     subprocess.run(['lwasm', '-9', '-fraw', f'-I{SOURCE}', f'-I{WORK}', f'-I{ASSETS}',
                     *(['-DPHASE2'] if BUILD_PHASE >= 2 else []),
-                    *(['-DPHASE3'] if BUILD_PHASE == 3 else []),
+                    *(['-DPHASE3'] if BUILD_PHASE >= 3 else []),
+                    *(['-DPHASE5', f'-I{ROOT}/src/audio', f'-I{ROOT}/build/phase4-audio'] if BUILD_PHASE == 5 else []),
                     *(['-DVISITOR_TEST_BOOT'] if VISITOR_TEST_BOOT and name == 'gameplay' else []),
                     f'-I{PHASE2_ASSETS}', f'-I{PHASE3_ASSETS}',
                     f'--map={base}.map', f'--symbol-dump={base}.sym',
-                    f'--output={base}.bin', str(SOURCE / f'{name}.s')], check=True)
+                    f'--output={base}.bin', str((WORK if name == 'strip' else SOURCE) / f'{name}.s')], check=True)
     symbols = {name: int(value, 16) for name, value in re.findall(
         r'^Symbol: (\w+) .* = ([\da-fA-F]+)$', Path(f'{base}.map').read_text(), re.M)}
     return Path(f'{base}.bin').read_bytes(), symbols
@@ -88,19 +89,21 @@ def compile_alpha_blitters():
 
 def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
     global BUILD_PHASE, VISITOR_TEST_BOOT, WORK
-    if phase not in (1, 2, 3):
-        raise ValueError("phase must be 1, 2 or 3")
-    if visitor_test and (phase != 3 or ff44):
-        raise ValueError('visitor test requires Phase 3 and the canonical bank register')
+    if phase not in (1, 2, 3, 5):
+        raise ValueError("phase must be 1, 2, 3 or 5")
+    if visitor_test and (phase < 3 or ff44):
+        raise ValueError('visitor test requires Phase 3 or 5 and the canonical bank register')
     BUILD_PHASE = phase
     VISITOR_TEST_BOOT = bool(visitor_test)
     WORK = ROOT / ('build/bankp-visitor-test' if visitor_test else 'build/bankp-game')
+    if phase == 5 and ff44:
+        WORK = ROOT/'build/bankp-game-ff44'
     WORK.mkdir(parents=True, exist_ok=True)
     if compile_assets:
         subprocess.run([sys.executable, str(ROOT / 'scripts/compile_phase1_assets.py')], check=True)
     if compile_assets and phase >= 2:
         subprocess.run([sys.executable, str(ROOT / 'scripts/compile_phase2_assets.py')], check=True)
-    if compile_assets and phase == 3:
+    if compile_assets and phase >= 3:
         subprocess.run([sys.executable, str(ROOT / 'scripts/compile_phase3_assets.py')], check=True)
     (WORK / 'rows.inc').write_text(''.join(
         f'        fcb ${8+y//15:02X}\n        fdb ${0xA000+(y%15)*544:04X},${0x2000+(y+56)*128+8:04X}\n'
@@ -122,7 +125,7 @@ def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
                 lines += [f'        lda {width-1},u', f'        sta {width-1},x']
             lines.append('        rts')
         (WORK / 'phase2_copy.inc').write_text('\n'.join(lines)+'\n')
-    if phase == 3:
+    if phase >= 3:
         # Derived runtime cache: three complete 2,688-byte poses per RAM page.
         # No extra ROM graphics streams; leave all staging, screen and code owners intact.
         cache_pages = [*range(0x1E,0x24),0x2A,0x2B,0x28,0x29,*range(0x31,0x34),0x35,0x36,0x37,*range(0x39,0x3E),0x14,0x15,0x17,0x18,0x19,0x1A,0x1B,0x30,0x25,0x26]
@@ -160,6 +163,40 @@ def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
         (WORK/'phase3_shutter_expanded.inc').write_text('PHASE3_EXPANDED_TABLE\n'+''.join(
             f'        fcb ${cache_pages[cache_slots[i]//3]:02X}\n        fdb ${0xA000+cache_slots[i]%3*2688:04X}\n'
             for i in range(14)))
+        if phase == 5:
+            import phase5_assets as layout
+            import compile_phase4_audio as audio
+            strip_rows, strip_pages = layout.strip(WORK, ASSETS)
+            layout.screens(WORK, PHASE3_ASSETS)
+            (WORK/'phase5_solid.inc').write_text(''.join(
+                f'        std {i},x\n' for i in range(-16,16,2)))
+            (WORK/'phase5_row.inc').write_text(''.join(
+                f'        pulu d,y\n        std {i},x\n        sty {i+2},x\n' for i in range(0,112,4)))
+            sliver, _ = assemble('strip')
+            catalog = json.loads((PHASE3_ASSETS/'compile-manifest.json').read_text())
+            visual = layout.prepare(WORK, [(p['file'][:-4],p['physical_page'],
+                (PHASE3_ASSETS/p['file']).read_bytes()) for p in catalog['pages']] +
+                [('gameplay_chrome_p0',0x24,(ASSETS/'gameplay_chrome_p0.bin').read_bytes())],
+                catalog, cache_pages, cache_slots, strip_pages, sliver)
+            # Middle chrome pages are identical. Preserve one copy for the
+            # complete Phase 3 source, including the hidden side decoration.
+            middle = (ASSETS/'gameplay_chrome_p1.bin').read_bytes()
+            assert middle == (ASSETS/'gameplay_chrome_p2.bin').read_bytes()
+            visual.append(('chrome_middle',0x11,middle))
+            cues, tracks = audio.compile_audio()
+            mixer, ms = assemble('phase5_audio')
+            wave = b''.join(data for _,data,_ in tracks.values())
+            assert len(wave) == cues['raw'] <= 0x3800 and len(mixer) <= 0x800
+            wave = (wave.ljust(0x3800,b'\0')+mixer).ljust(16384,b'\0')
+            owners = {}
+            for role, group in [('ring',range(8)), ('strip',range(8,8+len(strip_pages))),
+                    ('audio',[18,19]), ('sprite',cache_pages), ('effects',[22]), ('HUD',[28,29]),
+                    ('chrome',[17,36,39]), ('screens',range(44,48)), ('gameplay',[52]),
+                    ('low',[56]), ('resident',[62]), ('core',[63])]:
+                for page in group:
+                    assert page not in owners, (role,page,owners.get(page))
+                    owners[page] = role
+            owners = [owners.get(i,'free') for i in range(64)]
         gameplay, gs = assemble('gameplay')
         (WORK/'phase3_game.inc').write_text(''.join(
             f'{name.upper()} equ ${gs[name]:04X}\n' for name in ('game_init','game_update')))
@@ -189,12 +226,16 @@ def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
         catalog = json.loads((PHASE2_ASSETS / 'compile-manifest.json').read_text())
         inputs += [(Path(p['file']).stem, p['physical_page'],
                     (PHASE2_ASSETS / p['file']).read_bytes()) for p in catalog['pages']]
-    if phase == 3:
+    if phase >= 3:
         inputs = [item for item in inputs if item[1] != 0x27]
         catalog = json.loads((PHASE3_ASSETS / 'compile-manifest.json').read_text())
         inputs += [(Path(p['file']).stem, p['physical_page'],
                     (PHASE3_ASSETS / p['file']).read_bytes()) for p in catalog['pages']]
         inputs += [('gameplay', 0x34, gameplay)]
+    if phase == 5:
+        inputs = inputs[:3]+visual+[('audio0',18,wave[:8192]),('audio1',19,wave[8192:]),
+            ('resident',40,resident),('core',41,core),('gameplay',52,gameplay)]
+        assert len(set(p for _,p,_ in inputs)) == len(inputs)
     assert all(page < 0x3C for _, page, _ in inputs), 'TY=0 staging page overlaps cartridge'
     streams = []
     for name, page, raw in inputs:
@@ -220,7 +261,7 @@ def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
     # Spread streams across all banks, keeping the reserved signature hole clear.
     packing_order=list(enumerate(streams))
     if phase>=2:packing_order.sort(key=lambda pair:(-pair[1]['bytes'],pair[0]))
-    if phase==3:
+    if phase>=3:
         # Keep both sides of every signature hole available. A crossing large
         # stream must not permanently abandon a tail that smaller streams fit.
         spans=[[b, len(bootstrap) if b==0 else 0, 0x1FFE] for b in range(4)]
@@ -231,6 +272,7 @@ def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
         import random
         rng=random.Random(0)
         span_order=sorted(range(8),key=lambda k:-(spans[k][2]-spans[k][1]))
+        if phase==5: print('Occupied:',len(bootstrap)+8+sum(s['bytes'] for s in streams),flush=True)
         assignment=None
         for attempt in range(4096):
             remaining=list(range(len(packing_order)));candidate={}
@@ -260,17 +302,17 @@ def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
                 offset = 0x2000
             return offset
         candidates = [(i + 1) % 4] if phase == 1 else sorted(range(4), key=lambda b: offsets[b])
-        if phase==3:
+        if phase>=3:
             span=spans[assignment[packing_index]]
             assert span[1]+s['bytes']<=span[2]
             bank=span[0] if span is not None else None
         else:
             bank = next((b for b in candidates if placement(b)+s['bytes'] <= 0x3DFF), None)
         assert bank is not None, 'compressed streams exceed four readable GMC banks'
-        offset = span[1] if phase==3 else placement(bank)
+        offset = span[1] if phase>=3 else placement(bank)
         s.update(bank=bank, offset=offset, end=offset+s['bytes']-1)
         offsets[bank] = max(offsets[bank],offset+s['bytes'])
-        if phase==3:span[1]=offset+s['bytes']
+        if phase>=3:span[1]=offset+s['bytes']
         segments.append(dict(bank=bank, name=s['name'], offset=offset, bytes=s['bytes']))
     stream_table()
     final_bootstrap, bs = assemble('gmc_bootstrap')
@@ -306,11 +348,15 @@ def build(ff44=False, compile_assets=True, phase=1, visitor_test=False):
                     checksum_algorithm='Fletcher-16/modulo-255')
     if visitor_test:
         manifest['visitor_test'] = True
-    if phase == 3:
+    if phase >= 3:
         manifest['symbols']['gameplay'] = gs
         manifest['runtime_sprite_cache'] = dict(pages=cache_pages, poses=sprite_count, slots=cache_slots, bytes_per_pose=2688, source='lossless Phase 3 base/patch reconstruction at startup; exact duplicate aliases')
         manifest['runtime_sprite_cache']['poster_cache'] = dict(slot=poster_slot,
             page=0x27,address=0xB000,bytes=12*256)
+    if phase == 5:
+        manifest.update(audio=cues, ram_pages=owners, strip_rows=strip_rows)
+        manifest['symbols']['audio'] = ms
+        manifest['runtime_sprite_cache']['source'] = 'palette, reflection and sparse XOR'
     manifest_path.write_text(json.dumps(manifest, indent=2)+'\n')
     print(f'{path.name}: {manifest["rom_sha256"]}', flush=True)
     return manifest
@@ -320,7 +366,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ff44-mirror', action='store_true')
     parser.add_argument('--no-compile-assets', action='store_true')
-    parser.add_argument('--phase', type=int, choices=(1, 2, 3), default=2)
+    parser.add_argument('--phase', type=int, choices=(1, 2, 3, 5), default=2)
     parser.add_argument('--visitor-test', action='store_true')
     args = parser.parse_args()
     build(args.ff44_mirror, not args.no_compile_assets, args.phase, args.visitor_test)

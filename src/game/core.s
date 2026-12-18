@@ -75,7 +75,11 @@ phase3_atomic_advance
         include "phase3_teller.s"
         include "phase3_posters.s"
         include "phase3_hud.inc"
+        ifdef PHASE5
+        include "phase5_screens.inc"
+        else
         include "phase3_screens.inc"
+        endc
         else
         ifdef PHASE2
         include "phase2_alpha.inc"

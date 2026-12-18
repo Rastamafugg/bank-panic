@@ -311,3 +311,14 @@ P3_ADMIT equ $0BB4
 P3_HUD_READY equ $0BB5
 P3_FIRQ_VECTOR equ $DFF0
         endc
+        ifdef PHASE5
+; $80..$DF reserved for the four track cursors, shadows and scratch.
+AUDIO_OUTPUT equ $C0
+AUDIO_SEEN_MUSIC equ $E0
+AUDIO_SEEN_SFX equ $E1
+AUDIO_ALARM equ $E2
+AUDIO_EVENT equ $E3
+AUDIO_DIRTY equ $E4
+AUDIO_TICKS equ $E5
+AUDIO_SERVICE equ $7800
+        endc

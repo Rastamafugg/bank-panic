@@ -364,10 +364,11 @@ end,'bankp-phase1')
     probe = probe.replace('BANKP_true', 'BANKP_NEGATIVE').replace('BANKP_false', 'BANKP_NEGATIVE')
     with tempfile.TemporaryDirectory(dir=WORK, prefix='mame-') as tmp:
         directory = Path(tmp)
-        (directory / 'coco3h.cfg').write_text('<mameconfig version="10"><system name="coco3h"><input><port tag=":beckerport" type="CONFIG" mask="1" defvalue="1" value="0"/></input></system></mameconfig>')
+        machine = 'coco3' if manifest['phase']==5 else 'coco3h'
+        (directory / (machine+'.cfg')).write_text('<mameconfig version="10"><system name="coco3h"><input><port tag=":beckerport" type="CONFIG" mask="1" defvalue="1" value="0"/></input></system></mameconfig>'.replace("coco3h",machine))
         lua = directory / 'probe.lua'
         lua.write_text(probe)
-        command = ['mame', 'coco3h', '-ext', 'games_master', '-cart', str(ROOT / manifest['rom']),
+        command = ['mame', machine, '-ext', 'games_master', '-cart', str(ROOT / manifest['rom']),
                    '-ramsize', '512K', '-rompath', str(Path.home() / 'mame/roms'), '-skip_gameinfo',
                    '-video', 'none', '-sound', 'none', '-nothrottle', '-debug', '-debugger', 'none',
                    '-autoboot_delay', '0', '-autoboot_script', str(lua), '-cfg_directory', str(directory),

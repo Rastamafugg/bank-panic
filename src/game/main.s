@@ -49,6 +49,16 @@ timing_calibration_end
         lbsr doors_init
         ifdef PHASE3
         lbsr phase3_expand_sprites
+        ifdef PHASE5
+        lbsr game_initialize_color_copy
+        ldx #p5_reset_shadow
+        ldy #AUDIO_OUTPUT
+p5_shadow
+        lda ,x+
+        sta ,y+
+        cmpy #AUDIO_OUTPUT+11
+        blo p5_shadow
+        endc
         lda #$34
         sta GIME_PAR+7
         jsr GAME_INIT
@@ -138,6 +148,15 @@ slice_trace_start
         ifdef PHASE2
         ifdef PHASE3
         lbsr phase3_refresh
+        ifdef PHASE5
+        ldd GIME_PAR+2
+        pshs d
+        ldd #$1213
+        std GIME_PAR+2
+        jsr AUDIO_SERVICE
+        puls d
+        std GIME_PAR+2
+        endc
         else
         lbsr phase2_refresh
         endc
@@ -352,6 +371,11 @@ palette
         includebin "gime_palette.bin"
 row_table
         include "rows.inc"
+        ifdef PHASE5
+p5_reset_shadow
+        fcb $ff,$ff,$9f,$ff,$ff,$bf,$ff,$ff,$df,$ff,$ff
+        include "game_colors.s"
+        endc
 resident_end
         ifdef PHASE3
         fill $00,P3_FIRQ_VECTOR-*

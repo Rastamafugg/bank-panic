@@ -1,13 +1,23 @@
 ; Four contiguous 16-byte tracks, low to high priority.
 ; +0 cursor (zero = inactive), +2 delay, +3..13 register bytes.
 ; Tone triples are latch, high data, attenuation. Noise is control, attenuation.
+        ifdef PHASE5
+TRACKS  equ $80
+OUTPUT  equ AUDIO_OUTPUT
+MIX     equ $d0
+NOISE_OWNER equ $dc
+        else
 TRACKS  equ $50
 OUTPUT  equ $90
 MIX     equ $a0
 NOISE_OWNER equ $ac
+        endc
 
 ; A = cue, X = track. Replacing a track does not touch physical registers.
 start_track
+        ifdef PHASE5
+        inc AUDIO_DIRTY
+        endc
         cmpa #23
         bhs release
         lsla
@@ -15,6 +25,20 @@ start_track
         ldd a,y
         std ,x
         clr 2,x
+        ifdef PHASE5
+        ldd #$8100
+        std 3,x
+        ldd #$9fa1
+        std 5,x
+        ldd #$00bf
+        std 7,x
+        ldd #$c100
+        std 9,x
+        ldd #$dfe0
+        std 11,x
+        lda #$ff
+        sta 13,x
+        else
         ldy #initial
         leau 3,x
 init_voice
@@ -22,6 +46,7 @@ init_voice
         sta ,u+
         cmpy #initial+11
         blo init_voice
+        endc
         rts
 release
         clr ,x
@@ -36,9 +61,13 @@ advance
         ldu ,x
         beq next
         tst 2,x
-        beq decode
+        beq decode_begin
         dec 2,x
         bne next
+decode_begin
+        ifdef PHASE5
+        inc AUDIO_DIRTY
+        endc
 decode
         lda ,u+
         beq ended
@@ -65,6 +94,20 @@ next
 
 ; Start with programmed frequencies, silence unclaimed voices. Higher
 ; tracks overwrite lower claims. A variable noise clock reserves tone 2.
+        ifdef PHASE5
+        tst AUDIO_DIRTY
+        bne changed
+        rts
+changed
+        ldd OUTPUT
+        std MIX
+        ldd OUTPUT+3
+        std MIX+3
+        ldd OUTPUT+6
+        std MIX+6
+        lda OUTPUT+9
+        sta MIX+9
+        else
         ldx #OUTPUT
         ldy #MIX
 retain
@@ -72,6 +115,7 @@ retain
         sta ,y+
         cmpy #MIX+11
         blo retain
+        endc
         lda #$9f
         sta MIX+2
         lda #$bf
